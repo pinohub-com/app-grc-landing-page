@@ -1,0 +1,40 @@
+{
+  "name": "app-grc-unified",
+  "version": "1.0.0",
+  "description": "APP-GRC Unified Stack - Landing, API Survey y API Gemini en un solo stack",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "serverless deploy --verbose",
+    "deploy:dev": "serverless deploy --stage dev --verbose",
+    "deploy:prod": "serverless deploy --stage prod --verbose",
+    "remove": "serverless remove --verbose",
+    "remove:dev": "serverless remove --stage dev --verbose",
+    "remove:prod": "serverless remove --stage prod --verbose",
+    "info": "serverless info --verbose",
+    "info:dev": "serverless info --stage dev --verbose",
+    "info:prod": "serverless info --stage prod --verbose",
+    "logs:survey": "serverless logs -f saveSurvey --stage dev --tail",
+    "logs:chat": "serverless logs -f chat --stage dev --tail",
+    "logs:history": "serverless logs -f getHistory --stage dev --tail"
+  },
+  "keywords": [
+    "serverless",
+    "aws",
+    "lambda",
+    "cloudfront",
+    "api-gateway",
+    "grc",
+    "unified"
+  ],
+  "author": "GRC Team",
+  "license": "ISC",
+  "devDependencies": {
+    "serverless": "^4.4.7",
+    "serverless-python-requirements": "^6.1.2",
+    "serverless-stack-output": "^0.2.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

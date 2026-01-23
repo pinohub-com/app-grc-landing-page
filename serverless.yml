@@ -1,0 +1,477 @@
+service: app-grc-unified
+
+frameworkVersion: '4'
+
+plugins:
+  - serverless-stack-output
+  - serverless-python-requirements
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  stackName: app-grc-unified-${self:provider.stage}
+  
+  environment:
+    # Environment variables para API Survey
+    SSM_CREDENTIALS_PATH: /grc/google/credentials
+    # Environment variables para API Gemini
+    CONVERSATIONS_TABLE: ${self:custom.conversationsTable}
+    SSM_GEMINI_API_KEY_PATH: /grc/gemini/api-key
+    # SSM_GRC_API_URL_PATH: /grc/grc/api-url
+    MODEL_NAME: gemini-2.0-flash
+    SAVE_SURVEY_FUNCTION_NAME: app-grc-unified-save-survey-${self:provider.stage}
+    SSM_VAPI_ASSISTANT_ID_PATH: /grc/vapi/assistant-id
+    SSM_VAPI_API_KEY_PATH: /grc/vapi/api-key
+  
+  iam:
+    role:
+      statements:
+        # DynamoDB access para Gemini
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:Query
+            - dynamodb:Scan
+          Resource:
+            - !Sub 'arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/app-grc-unified-conversations-${self:provider.stage}'
+        
+        - Effect: Allow
+          Action:
+            - lambda:InvokeFunction
+          Resource:
+            - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:app-grc-unified-save-survey-${self:provider.stage}'
+        
+        # SSM Parameter access para todos los servicios
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+            - ssm:GetParameters
+          Resource:
+            - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/grc/*
+        
+        # CloudWatch Logs
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource:
+            - arn:aws:logs:${self:provider.region}:${aws:accountId}:log-group:/aws/lambda/app-grc-unified-*:*
+  
+  # Configuración de HTTP API con CORS
+  httpApi:
+    cors:
+      allowedOrigins:
+        - '*'
+      allowedHeaders:
+        - Content-Type
+        - X-Amz-Date
+        - Authorization
+        - X-Api-Key
+        - X-Amz-Security-Token
+      allowedMethods:
+        - GET
+        - POST
+        - OPTIONS
+      allowCredentials: false
+
+custom:
+  output:
+    file: .serverless/stack-output-${self:provider.stage}.json
+    handler: false
+    mode: merge
+  
+  # GRC domain configuration from main-infrastructure SSM parameters
+  Domain: ${ssm:/grc/domain-name}
+  grcHostedZoneId: ${ssm:/grc/hosted-zone-id}
+  grcCertificateArn: ${ssm:/grc/certificate-arn}
+  
+  # Landing subdomain configuration
+  frontendSubdomain: landing-${self:provider.stage}
+  frontendDomain: ${self:custom.frontendSubdomain}.${self:custom.Domain}
+  
+  # S3 Bucket name with account ID
+  websiteBucketName: app-grc-unified-landing-${self:provider.stage}-${aws:accountId}
+  
+  # DynamoDB table name
+  conversationsTable: app-grc-unified-conversations-${self:provider.stage}
+  
+  # Python requirements configuration (ahora integrado en Serverless v4)
+  pythonRequirements:
+    dockerizePip: false
+    layer: false
+    slim: true
+    strip: false
+    fileName: requirements.txt
+
+# Empaquetar individualmente cada función
+package:
+  individually: true
+
+# ========================================
+# FUNCIONES LAMBDA
+# ========================================
+functions:
+  # API Survey Function
+  saveSurvey:
+    handler: api-survey/handler.lambda_handler
+    name: app-grc-unified-save-survey-${self:provider.stage}
+    description: Save survey data to Google Sheets
+    timeout: 29
+    memorySize: 256
+    package:
+      patterns:
+        - 'api-survey/**'
+        - '!api-gemini/**'
+        - '!landing/**'
+    events:
+      - httpApi:
+          path: /api/survey/save
+          method: post
+
+  # API Gemini - Chat Function
+  chat:
+    handler: api-gemini/handler.chat_handler
+    name: app-grc-unified-chat-${self:provider.stage}
+    description: Handle chat conversations with Gemini AI
+    timeout: 29
+    memorySize: 512
+    package:
+      patterns:
+        - 'api-gemini/**'
+        - '!api-survey/**'
+        - '!landing/**'
+    events:
+      - httpApi:
+          path: /api/gemini/chat
+          method: post
+  
+  # API Gemini - Get History Function
+  getHistory:
+    handler: api-gemini/handler.get_history_handler
+    name: app-grc-unified-get-history-${self:provider.stage}
+    description: Get conversation history by session ID
+    timeout: 29
+    memorySize: 256
+    package:
+      patterns:
+        - 'api-gemini/**'
+        - '!api-survey/**'
+        - '!landing/**'
+    events:
+      - httpApi:
+          path: /api/gemini/history/{session_id}
+          method: get
+
+# API Vapi - Get Config Function
+  getVapiConfig:
+    handler: api-vapi/handler.lambda_handler
+    name: app-grc-unified-get-vapi-config-${self:provider.stage}
+    description: Get Vapi configuration from SSM
+    timeout: 10
+    memorySize: 128
+    package:
+      patterns:
+        - 'api-vapi/**'
+        - '!api-gemini/**'
+        - '!api-survey/**'
+        - '!landing/**'
+    events:
+      - httpApi:
+          path: /api/vapi/config
+          method: get
+
+# API WhatsApp - Webhook Handler
+  whatsappWebhook:
+    handler: api-whatsapp/handler.lambda_handler
+    name: app-grc-unified-whatsapp-webhook-${self:provider.stage}
+    description: Handle WhatsApp messages via Evolution API and Gemini
+    timeout: 29
+    memorySize: 256
+    package:
+      patterns:
+        - 'api-whatsapp/**'
+        - '!api-gemini/**'
+        - '!api-gemini-whatsapp/**'
+        - '!api-survey/**'
+        - '!api-vapi/**'
+        - '!landing/**'
+    environment:
+      # Construye dinámicamente la URL de tu endpoint de chat en este mismo despliegue
+      GEMINI_FUNCTION_NAME: app-grc-unified-chat-whatsapp-${self:provider.stage}
+      EVO_IP: ${ssm:/grc/evolution/ip}
+      EVO_PORT: ${ssm:/grc/evolution/port}
+      EVO_API_KEY: ${ssm:/grc/evolution/api-key, true}
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - lambda:InvokeFunction
+        Resource:
+          - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:app-grc-unified-chat-whatsapp-${self:provider.stage}'
+    events:
+      - httpApi:
+          path: /api/whatsapp/webhook
+          method: post
+
+  chatWhatsApp:
+    handler: api-gemini-whatsapp/handler.chat_handler
+    name: app-grc-unified-chat-whatsapp-${self:provider.stage}
+    description: Handle chat conversations with Gemini AI for WhatsApp (internal use only)
+    timeout: 29
+    memorySize: 512
+    package:
+      patterns:
+        - 'api-gemini-whatsapp/**'
+        - '!api-gemini/**'
+        - '!api-survey/**'
+        - '!api-vapi/**'
+        - '!api-whatsapp/**'
+        - '!landing/**'
+# ========================================
+# RECURSOS DE INFRAESTRUCTURA
+# ========================================
+resources:
+  Conditions:
+    IsProduction: !Equals ['${self:provider.stage}', 'prod']
+  
+  Resources:
+    # ========================================
+    # LANDING PAGE - S3 + CLOUDFRONT
+    # ========================================
+    
+    # S3 Bucket for hosting static website
+    WebsiteBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.websiteBucketName}
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        CorsConfiguration:
+          CorsRules:
+            - AllowedHeaders: ['*']
+              AllowedMethods: [GET, HEAD]
+              AllowedOrigins: ['*']
+              MaxAge: 3600
+              ExposedHeaders: ['ETag']
+
+    # S3 Bucket Policy for CloudFront OAC access
+    WebsiteBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      DependsOn: 
+        - WebsiteBucket
+        - CloudFrontDistribution
+      Properties:
+        Bucket: !Ref WebsiteBucket
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Sid: AllowCloudFrontOAC
+              Effect: Allow
+              Principal:
+                Service: cloudfront.amazonaws.com
+              Action: 's3:GetObject'
+              Resource: !Sub 'arn:aws:s3:::${WebsiteBucket}/*'
+              Condition:
+                StringEquals:
+                  'AWS:SourceArn': !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}'
+
+    # CloudFront Origin Access Control (OAC)
+    CloudFrontOriginAccessControl:
+      Type: AWS::CloudFront::OriginAccessControl
+      Properties:
+        OriginAccessControlConfig:
+          Name: app-grc-unified-${self:provider.stage}-oac
+          OriginAccessControlOriginType: s3
+          SigningBehavior: always
+          SigningProtocol: sigv4
+          Description: OAC for app-grc-unified-${self:provider.stage}
+
+    # CloudFront Distribution
+    CloudFrontDistribution:
+      Type: AWS::CloudFront::Distribution
+      DependsOn: 
+        - WebsiteBucket
+        - CloudFrontOriginAccessControl
+      Properties:
+        DistributionConfig:
+          Comment: CloudFront distribution for app-grc-unified-${self:provider.stage}
+          Enabled: true
+          HttpVersion: http2and3
+          IPV6Enabled: true
+          PriceClass: PriceClass_100
+          DefaultRootObject: index.html
+          Origins:
+            - Id: S3-${self:custom.websiteBucketName}
+              DomainName: !GetAtt WebsiteBucket.RegionalDomainName
+              S3OriginConfig: {}
+              OriginAccessControlId: !GetAtt CloudFrontOriginAccessControl.Id
+          DefaultCacheBehavior:
+            TargetOriginId: S3-${self:custom.websiteBucketName}
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachedMethods:
+              - GET
+              - HEAD
+            ForwardedValues:
+              QueryString: false
+              Cookies:
+                Forward: none
+            MinTTL: 0
+            DefaultTTL: 86400
+            MaxTTL: 31536000
+            Compress: true
+          CustomErrorResponses:
+            - ErrorCode: 403
+              ResponseCode: 200
+              ResponsePagePath: /index.html
+              ErrorCachingMinTTL: 0
+            - ErrorCode: 404
+              ResponseCode: 200
+              ResponsePagePath: /index.html
+              ErrorCachingMinTTL: 0
+          Aliases:
+            - ${self:custom.frontendDomain}
+            - ${self:custom.Domain}
+          ViewerCertificate:
+            AcmCertificateArn: ${self:custom.grcCertificateArn}
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          Restrictions:
+            GeoRestriction:
+              RestrictionType: none
+
+    # ========================================
+    # API GEMINI - DYNAMODB
+    # ========================================
+    
+    # DynamoDB Table for conversations
+    ConversationsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.conversationsTable}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: session_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: session_id
+            KeyType: HASH
+        TimeToLiveSpecification:
+          AttributeName: ttl
+          Enabled: true
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Service
+            Value: app-grc-unified
+          - Key: Stage
+            Value: ${self:provider.stage}
+
+  # ========================================
+  # OUTPUTS
+  # ========================================
+  Outputs:
+    # Landing Page Outputs
+    WebsiteBucketName:
+      Description: S3 bucket name for website hosting
+      Value: !Ref WebsiteBucket
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-website-bucket
+    
+    CloudFrontDistributionId:
+      Description: CloudFront Distribution ID
+      Value: !Ref CloudFrontDistribution
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-cloudfront-id
+    
+    CloudFrontDistributionDomain:
+      Description: CloudFront Distribution Domain Name
+      Value: !GetAtt CloudFrontDistribution.DomainName
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-cloudfront-domain
+    
+    CloudFrontDistributionUrl:
+      Description: Full HTTPS URL for CloudFront Distribution
+      Value: !Sub 'https://${CloudFrontDistribution.DomainName}'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-cloudfront-url
+
+    GrcFrontendDomain:
+      Description: GRC frontend domain name
+      Value: ${self:custom.frontendDomain}  # ✅ Sin !Sub
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-frontend-domain
+
+    GrcFrontendUrl:
+      Description: Full HTTPS URL for GRC frontend domain
+      Value: https://${self:custom.frontendDomain}  # ✅ Sin !Sub
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-frontend-url
+    
+    # Survey API Endpoint
+    SurveyApiEndpoint:
+      Description: Survey API Endpoint
+      Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/survey/save'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-survey-endpoint
+    
+    # Gemini API Endpoints
+    GeminiChatEndpoint:
+      Description: Gemini Chat API Endpoint
+      Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/gemini/chat'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-gemini-chat-endpoint
+    
+    GeminiHistoryEndpoint:
+      Description: Gemini History API Endpoint
+      Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/gemini/history/{session_id}'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-gemini-history-endpoint
+    
+    VapiConfigEndpoint:
+      Description: Vapi Config API Endpoint
+      Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/vapi/config'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-vapi-config-endpoint
+    
+    # DynamoDB Table
+    ConversationsTableName:
+      Description: DynamoDB Conversations Table Name
+      Value: !Ref ConversationsTable
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-conversations-table
+    
+    # Lambda Function ARNs
+    SaveSurveyFunctionArn:
+      Description: Save Survey Lambda Function ARN
+      Value: !GetAtt SaveSurveyLambdaFunction.Arn
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-save-survey-arn
+    
+    ChatFunctionArn:
+      Description: Chat Lambda Function ARN
+      Value: !GetAtt ChatLambdaFunction.Arn
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-chat-arn
+    
+    GetHistoryFunctionArn:
+      Description: Get History Lambda Function ARN
+      Value: !GetAtt GetHistoryLambdaFunction.Arn
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-get-history-arn
+
+    ChatWhatsAppFunctionArn:
+      Description: Chat WhatsApp Lambda Function ARN
+      Value: !GetAtt ChatWhatsAppLambdaFunction.Arn
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-chat-whatsapp-arn    
