@@ -2378,14 +2378,14 @@ h6 {
     transition: transform 0.3s ease;
 }
 
-.coomeva-item:hover {
+/*.coomeva-item:hover {
     transform: translateY(-5px);
     box-shadow: var(--box-shadow-lg);
 }
 
 .coomeva-item:hover::after {
     transform: scaleX(1);
-}
+}*/
 
 .coomeva-item img {
     max-width: 90%;
@@ -2409,10 +2409,10 @@ h6 {
     border: 1px solid rgba(45, 61, 52, 0.1);
 }
 
-.info-card-image:hover {
+/*.info-card-image:hover {
     transform: translateY(-5px);
     box-shadow: var(--box-shadow-lg);
-}
+}*/
 
 .info-card-image img {
     width: 100%;
@@ -2456,7 +2456,7 @@ h6 {
     transition: opacity 0.3s ease;
 }
 
-.seguro-card:hover {
+/*.seguro-card:hover {
     transform: translateY(-5px);
     box-shadow: var(--box-shadow-green);
     border-color: rgba(45, 61, 52, 0.2);
@@ -2464,7 +2464,7 @@ h6 {
 
 .seguro-card:hover::before {
     opacity: 1;
-}
+}*/
 
 .seguro-icon {
     width: 50px;
@@ -2480,12 +2480,12 @@ h6 {
     transition: var(--transition);
 }
 
-.seguro-card:hover .seguro-icon {
+/*.seguro-card:hover .seguro-icon {
     background: linear-gradient(135deg, #4A90E2 0%, #0056b3 100%);
     color: var(--color-white);
     box-shadow: 0 0 0 6px rgba(74, 144, 226, 0.2), 0 8px 20px rgba(74, 144, 226, 0.3);
     transform: scale(1.1);
-}
+}*/
 
 .seguro-card h3 {
     margin: 0;
@@ -2716,12 +2716,11 @@ h6 {
     height: 100%;
 }
 
-.grc-card:hover {
+/*.grc-card:hover {
     transform: translateY(-5px);
-    /* Blue glow effect as requested */
     box-shadow: 0 15px 35px rgba(0, 123, 255, 0.25);
     border-color: rgba(0, 123, 255, 0.4);
-}
+}*/
 
 .grc-card img {
     max-width: 160px;
@@ -2734,9 +2733,9 @@ h6 {
     transition: var(--transition);
 }
 
-.grc-card:hover img {
+/*.grc-card:hover img {
     transform: scale(1.05);
-}
+}*/
 
 .grc-card p {
     font-weight: 600;
@@ -2898,7 +2897,7 @@ section {
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.2;
-    cursor: pointer;
+    /*cursor: pointer;*/
 
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     z-index: 2;
@@ -2914,19 +2913,16 @@ section {
 }
 
 /* Hover Effect: Blue Gradient Contour (simulated via shadow/border) & No Movement */
-.pension-step:hover {
-    /* DO NOT use transform here to avoid breaking position */
+/*.pension-step:hover {
     z-index: 10;
     background: var(--color-white);
     border-color: #4A90E2;
-    /* Glow effect */
     box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1), 0 10px 25px rgba(74, 144, 226, 0.25);
 }
 
 .pension-step:hover i {
     color: #0056b3;
-    /* Darker blue on hover */
-}
+}*/
 
 /* Positioning 9 steps - Radius 250px */
 .pension-step:nth-child(2) {
@@ -3006,8 +3002,8 @@ section {
         box-shadow: var(--shadow-sm);
     }
 
-    .pension-step:hover {
+    /*.pension-step:hover {
         transform: translateY(-3px) !important;
         box-shadow: var(--shadow-md);
-    }
+    }*/
 }
