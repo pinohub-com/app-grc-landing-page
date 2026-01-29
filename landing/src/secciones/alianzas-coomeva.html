@@ -6,39 +6,115 @@
             <p class="section-subtitle">Nuestros aliados estratégicos</p>
         </div>
 
-        <div class="modern-card-container">
-            <div style="
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        <div class="modern-card-container" style="position: relative; overflow: hidden;">
+            <div class="carousel-track" style="
+                    display: flex;
                     gap: 2rem;
                     align-items: center;
-                    justify-items: center;
+                    width: max-content;
                 ">
-                <!-- Coomeva -->
-                <div class="grc-card" style="text-align: center; padding: 1.5rem;">
-                    <img src="img/alianzas/coomeva.png" alt="Coomeva"
-                        style="max-height: 100px; object-fit: contain; margin-bottom: 1rem;">
+                <!-- Primer set -->
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/coomeva.png" alt="Coomeva"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
                     <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Coomeva</h3>
                 </div>
-                <!-- Maressa Travel -->
-                <div class="grc-card" style="text-align: center; padding: 1.5rem;">
-                    <img src="img/alianzas/maresa-travel.png" alt="Maressa Travel"
-                        style="max-height: 100px; object-fit: contain; margin-bottom: 1rem;">
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/maresa-travel.png" alt="Maressa Travel"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
                     <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Maressa Travel</h3>
                 </div>
-                <!-- Pinohub -->
-                <div class="grc-card" style="text-align: center; padding: 1.5rem;">
-                    <img src="img/alianzas/pinohub.jpg" alt="Pinohub"
-                        style="max-height: 100px; object-fit: contain; margin-bottom: 1rem;">
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/pinohub.jpg" alt="Pinohub"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
                     <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Pinohub</h3>
                 </div>
-                <!-- Tarjeta Real -->
-                <div class="grc-card" style="text-align: center; padding: 1.5rem;">
-                    <img src="img/tarjeta-real.png" alt="Tarjeta Real"
-                        style="max-height: 100px; object-fit: contain; margin-bottom: 1rem;">
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/segura.png" alt="Segura"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Segura</h3>
+                </div>
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/tarjeta-real.png" alt="Tarjeta Real"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Tarjeta Real</h3>
+                </div>
+                
+                <!-- Segundo set (duplicado exacto) -->
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/coomeva.png" alt="Coomeva"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Coomeva</h3>
+                </div>
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/maresa-travel.png" alt="Maressa Travel"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Maressa Travel</h3>
+                </div>
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/pinohub.jpg" alt="Pinohub"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Pinohub</h3>
+                </div>
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/alianzas/segura.png" alt="Segura"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
+                    <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Segura</h3>
+                </div>
+                <div class="grc-card carousel-item" style="text-align: center; padding: 1.5rem; width: 200px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <img src="img/tarjeta-real.png" alt="Tarjeta Real"
+                            style="max-height: 100px; max-width: 180px; object-fit: contain;">
+                    </div>
                     <h3 style="color: var(--color-primary-dark); font-size: 1.1rem;">Tarjeta Real</h3>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+/* Carrusel infinito con cálculo exacto */
+.carousel-track {
+    animation: scroll-infinite 25s linear infinite;
+}
+
+@keyframes scroll-infinite {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        /* Cada item tiene 200px + 2rem (32px) de gap = 232px
+           5 items = 1160px es exactamente la mitad del track */
+        transform: translateX(-1160px);
+    }
+}
+
+.carousel-track:hover {
+    animation-play-state: paused;
+}
+
+/* Asegurar que el contenedor no muestre scroll */
+.modern-card-container {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+</style>
