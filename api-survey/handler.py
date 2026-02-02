@@ -44,12 +44,10 @@ def lambda_handler(event, context):
         arguments.get("fecha_nacimiento", ""),
         arguments.get("tipo_credito", ""),
         str(arguments.get("valor_solicitado", "")),
-        "Sí" if arguments.get("interes_compra_de_cartera", False) else "No",  # Campo vacío como en tu ejemplo original
         str(arguments.get("plazo_meses", "")),
         arguments.get("ciudad", ""),
         arguments.get("estado_civil", ""),
         str(arguments.get("personas_a_cargo", "")),
-        arguments.get("telefono_fijo", ""),
         arguments.get("telefono_celular", ""),
         arguments.get("estudios_terminados", ""),
         arguments.get("profesion", ""),

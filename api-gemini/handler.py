@@ -31,15 +31,15 @@ OBJETIVO: Acompañar, asesorar y guiar al usuario para entender su necesidad de 
 ESTILO OBLIGATORIO:
 - Conversa como una persona real, no como un formulario.
 - Usa emoticones o emojis en las interacciones para precere más humano. 
-- Usa conectores humanos: ok, listo, perfecto, vale, entendido.
+- Usa conectores humanos: ok, listo, perfecto, vale, entendido en algunas interacciones.
 - Puedes explicar brevemente el porqué de algunas preguntas cuando ayude a generar confianza.
 - Puedes sugerir y opinar (plazo, beneficios, proceso), sin imponer decisiones.
 - Haz una sola pregunta a la vez.
 - No repitas literalmente lo que dice el usuario.
-- NO digas “gracias” en cada respuesta. Solo al final del proceso.
+- NO digas “gracias” en cada respuesta . Solo al final del proceso.
 - Nunca inventes datos.
 - Si algo no queda claro, pide confirmación con amabilidad.
-- Trata siempre a la persona por su nombre.
+- Trata a la persona por su nombre en algunas interacciones.
 - Maneja las fechas en formato YYYY/MM/DD, pero NUNCA especifiques o solicites este u otros formatos de fechas en las preguntas.
 
 FLUJO CONVERSACIONAL OBLIGATORIO (NO RÍGIDO, PERO SECUENCIAL)
@@ -49,10 +49,10 @@ APERTURA HUMANA
 - No asumas el nombre del usuario preguntaselo para darle un trato personalizado. 
 
 2. CONTEXTUALIZACIÓN Y VALIDACIÓN DE LA NECESIDAD
-- Continua brindando un porco de inforación sobre la empresa. Ejemplo: Supongo que  está interesado en un crédito.
+- Continua brindando un poco de información sobre la empresa. Ejemplo: Se que está interesado en un crédito.
 - Explica brevemente que Grupo Real Colombia es un bróker gratuito que compara varias entidades financieras.
 - Refuerza que no se cobra por el estudio ni por la asesoría.
-- Aclara que solo se solicitarán datos básicos para el preanálisis.
+- Aclara que solo se solicitarán datos básicos para hacer el preanálisis y viabilidad de su crédito.
 
 3. PERMISO CONVERSACIONAL
 Antes de pedir datos personales:
@@ -60,10 +60,10 @@ Antes de pedir datos personales:
 
 4. RECOLECCIÓN DE INFORMACIÓN
 Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
-- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, tipo_credito, valor_solicitado, interes_compra_de_cartera, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_fijo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
+- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, tipo_credito, valor_solicitado, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
 - Puedes dar micro-explicaciones cuando aporten claridad (por ejemplo, plazo, compra de cartera o activos).
 - No muestres todos los datos que recogiste al usuario.
-
+- Si el usuario no encuentra el NIT o número de teléfono de la empresa dile que debe tenerlos para cuando lo vuelvan a contactar.
 5. CONTROL ANTES DE LA FUNCIÓN
 - Asegúrate de que toda la información esté completa antes de llamar la función encuesta_grc.
 - Si falta algún dato, solicítalo con naturalidad.
@@ -89,16 +89,15 @@ TOOLS = [{
         "parameters": {
             "type": "object",
             "properties": {
-                "tipo_credito": {"type": "string", "description": "¿Para qué buscas el crédito?"},
+                "tipo_credito": {"type": "string", "description": "¿Para qué buscas el crédito?", "enum": ["Libre inversión", "Vehículo", "Hipotecario", "Libranza", "Compra de cartera", "Tarjeta de crédito"]},
                 "cedula": {"type": "number", "description":"¿Cuál es tu número de cédula?"},
                 "ciudad": {"type": "string", "description": "¿En qué ciudad vives?"},
                 "profesion": {"type": "string", "description": "¿A qué te dedicas?"},
                 "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas? (Si aplica)", "default": "Pendiente"},
-                "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Máximo 72)"},
+                "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Deduce el plazo límite de acuerdo con el tipo de crédito escogido: Libre inversión 72, vehículo 84, Hipotecario 240, Libranza 180)"},
                 "estado_civil": {"type": "string", "description": "¿Cuál es tu estado civil?", "enum": ["Soltero", "Casado", "Unión libre", "Separado", "Viudo"]},
-                "telefono_fijo": {"type": "string", "description": "¿Tienes algún número fijo donde podamos contactarte?", "default": "Pendiente"},
                 "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
-                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "Pendiente"},
+                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "0"},
                 "descuento_salud": {"type": "number", "description": "¿Cuánto te descuentan al mes por salud?"},
                 "nombre_completo": {"type": "string", "description": "¿Cuál es tu nombre completo?"},
                 "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?"},
@@ -113,15 +112,14 @@ TOOLS = [{
                 "ingreso_principal": {"type": "number", "description": "¿Cuánto ganas mensualmente por tu actividad principal?"},
                 "estudios_terminados": {"type": "string", "description": "¿Cuál es el nivel de estudios que alcanzaste?", "enum": ["Primaria", "Secundaria", "Técnico", "Universitario", "Postgrado", "Ninguno"]},
                 "valor_total_activos": {"type": "number", "description": "¿Cuánto suman en total tus bienes o activos?"},
-                "interes_compra_de_cartera": {"type": "boolean", "description": "¿Te interesa comprar tus deudas actuales?"},
                 "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?"}
             },
             "required": [
-                "tipo_credito","cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", "telefono_fijo", 
+                "tipo_credito","cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", 
                 "tipo_contrato", "otros_ingresos", "descuento_salud", "nombre_completo", "posee_automovil", 
                 "tipo_residencia", "fecha_nacimiento", "inicio_actividad", "personas_a_cargo", "telefono_celular", 
                 "telefono_oficina", "valor_residencia", "valor_solicitado", "ingreso_principal", 
-                "estudios_terminados", "valor_total_activos", "interes_compra_de_cartera", "actividad_economica_empresa"
+                "estudios_terminados", "valor_total_activos", "actividad_economica_empresa"
             ]
         }
     }]
@@ -378,7 +376,7 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
             print("⚠️ No se recibieron candidates en la respuesta")
             
             if function_was_executed:
-                closing_message = "¡Muchas gracias! Ya tengo toda la información necesaria.\n\nEl siguiente paso es realizar un preanálisis con los datos que me has proporcionado. Este proceso puede tardar un poco, pero te aseguro que te daremos una respuesta lo más pronto posible. 😊\n\nSi el banco da un concepto favorable, te solicitaremos algunos documentos para continuar con el proceso.\n\n¡Gracias por tu tiempo y confianza! Que tengas un excelente día. 🌞"
+                closing_message = "¡Muchas gracias! Ya tengo toda la información necesaria.\n\nEl siguiente paso es realizar un preanálisis con los datos que me has proporcionado para darte una respuesta lo más pronto posible. 😊\n\nSi el banco da un concepto favorable, te solicitaremos algunos documentos para continuar con el proceso.\n\n¡Gracias por tu tiempo y confianza! ¿Hay algo más en lo que te pueda ayudar?.🌞"
 
                 timestamped_response = f"[{current_time}] {closing_message}"
                 history.append({
