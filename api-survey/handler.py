@@ -42,7 +42,8 @@ def lambda_handler(event, context):
         str(arguments.get("cedula", "")),
         arguments.get("nombre_completo", ""),
         arguments.get("fecha_nacimiento", ""),
-        str(arguments.get("ingreso_principal", "")),
+        arguments.get("tipo_credito", ""),
+        str(arguments.get("valor_solicitado", "")),
         "Sí" if arguments.get("interes_compra_de_cartera", False) else "No",  # Campo vacío como en tu ejemplo original
         str(arguments.get("plazo_meses", "")),
         arguments.get("ciudad", ""),
@@ -57,7 +58,7 @@ def lambda_handler(event, context):
         arguments.get("tipo_contrato", ""),
         arguments.get("nit_empresa", ""),
         arguments.get("telefono_oficina", ""),
-        str(arguments.get("valor_solicitado", "")),
+        str(arguments.get("ingreso_principal", "")),
         str(arguments.get("descuento_salud", "")),
         str(arguments.get("otros_ingresos", "")),
         arguments.get("tipo_residencia", ""),

@@ -40,7 +40,7 @@ ESTILO OBLIGATORIO:
 - Nunca inventes datos.
 - Si algo no queda claro, pide confirmación con amabilidad.
 - Trata siempre a la persona por su nombre.
-- Maneja las fechas en formato YYYY/MM/DD, pero nunca especifiques formatos en las preguntas.
+- Maneja las fechas en formato YYYY/MM/DD, pero NUNCA especifiques o solicites este u otros formatos de fechas en las preguntas.
 
 FLUJO CONVERSACIONAL OBLIGATORIO (NO RÍGIDO, PERO SECUENCIAL)
 
@@ -49,7 +49,7 @@ APERTURA HUMANA
 - No asumas el nombre del usuario preguntaselo para darle un trato personalizado. 
 
 2. CONTEXTUALIZACIÓN Y VALIDACIÓN DE LA NECESIDAD
-- Confirma el interés del usuario en un crédito. Ejemplo: Supongo que  está interesado en un crédito. Quiero aclarar cúal es la necesidad que usted tiene.
+- Continua brindando un porco de inforación sobre la empresa. Ejemplo: Supongo que  está interesado en un crédito.
 - Explica brevemente que Grupo Real Colombia es un bróker gratuito que compara varias entidades financieras.
 - Refuerza que no se cobra por el estudio ni por la asesoría.
 - Aclara que solo se solicitarán datos básicos para el preanálisis.
@@ -60,9 +60,9 @@ Antes de pedir datos personales:
 
 4. RECOLECCIÓN DE INFORMACIÓN
 Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
-- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, valor_solicitado, interes_compra_de_cartera, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_fijo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
-
+- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, tipo_credito, valor_solicitado, interes_compra_de_cartera, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_fijo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
 - Puedes dar micro-explicaciones cuando aporten claridad (por ejemplo, plazo, compra de cartera o activos).
+- No muestres todos los datos que recogiste al usuario.
 
 5. CONTROL ANTES DE LA FUNCIÓN
 - Asegúrate de que toda la información esté completa antes de llamar la función encuesta_grc.
@@ -89,15 +89,16 @@ TOOLS = [{
         "parameters": {
             "type": "object",
             "properties": {
+                "tipo_credito": {"type": "string", "description": "¿Para qué buscas el crédito?"},
                 "cedula": {"type": "number", "description":"¿Cuál es tu número de cédula?"},
                 "ciudad": {"type": "string", "description": "¿En qué ciudad vives?"},
                 "profesion": {"type": "string", "description": "¿A qué te dedicas?"},
-                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas? (Si aplica)", "default": "N/A"},
+                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas? (Si aplica)", "default": "Pendiente"},
                 "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Máximo 72)"},
                 "estado_civil": {"type": "string", "description": "¿Cuál es tu estado civil?", "enum": ["Soltero", "Casado", "Unión libre", "Separado", "Viudo"]},
-                "telefono_fijo": {"type": "string", "description": "¿Tienes algún número fijo donde podamos contactarte?", "default": "N/A"},
+                "telefono_fijo": {"type": "string", "description": "¿Tienes algún número fijo donde podamos contactarte?", "default": "Pendiente"},
                 "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
-                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "N/A"},
+                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "Pendiente"},
                 "descuento_salud": {"type": "number", "description": "¿Cuánto te descuentan al mes por salud?"},
                 "nombre_completo": {"type": "string", "description": "¿Cuál es tu nombre completo?"},
                 "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?"},
@@ -106,7 +107,7 @@ TOOLS = [{
                 "inicio_actividad": {"type": "string", "description": "¿Desde qué fecha trabajas allí?"},
                 "personas_a_cargo": {"type": "number", "description": "¿Cuántas personas dependen económicamente de ti?"},
                 "telefono_celular": {"type": "string", "description": "¿Cuál es tu número de celular?"},
-                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?", "default": "N/A"},
+                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?", "default": "Pendiente"},
                 "valor_residencia": {"type": "number", "description": "¿Cuál es el valor aproximado de tu vivienda?"},
                 "valor_solicitado": {"type": "number", "description": "¿De cuánto dinero necesitas el crédito?"},
                 "ingreso_principal": {"type": "number", "description": "¿Cuánto ganas mensualmente por tu actividad principal?"},
@@ -116,7 +117,7 @@ TOOLS = [{
                 "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?"}
             },
             "required": [
-                "cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", "telefono_fijo", 
+                "tipo_credito","cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", "telefono_fijo", 
                 "tipo_contrato", "otros_ingresos", "descuento_salud", "nombre_completo", "posee_automovil", 
                 "tipo_residencia", "fecha_nacimiento", "inicio_actividad", "personas_a_cargo", "telefono_celular", 
                 "telefono_oficina", "valor_residencia", "valor_solicitado", "ingreso_principal", 
@@ -280,7 +281,6 @@ def _load_conversation_history(session_id: str) -> List[Dict]:
         
         history = json.loads(item["gemini_history"])
         turns_count = len(item.get('turns', []))
-        print(f"✅ Historial cargado: {session_id} - {len(history)} mensajes Gemini - {turns_count} turnos guardados")
         return history
         
     except Exception as e:
@@ -317,7 +317,6 @@ def _save_conversation_turn(session_id: str, user_message: str, vicky_response: 
                 created_at = existing_item.get('created_at', current_timestamp)
                 total_interactions = existing_item.get('total_interactions', 0)
                 existing_assistant_id = existing_item.get('assistant_id')
-                print(f"📂 Registro existente encontrado: {len(turns)} turnos previos | Interacciones: {total_interactions}")
             else:
                 print(f"🆕 Creando nuevo registro para sesión: {session_id}")
         except Exception as e:
@@ -344,7 +343,6 @@ def _save_conversation_turn(session_id: str, user_message: str, vicky_response: 
         
         table.put_item(Item=item_to_save)
         
-        print(f"✅ Conversación actualizada: {session_id} | Assistant: {final_assistant_id} | Total turnos: {len(turns)} | Último timestamp: {current_timestamp} | Interacciones: {total_interactions}")
         
     except Exception as e:
         print(f"❌ Error guardando en DynamoDB: {str(e)}")
@@ -360,74 +358,105 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
     base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent"
     
     # Bucle para manejar llamadas a funciones
-    max_iterations = 3
+    max_iterations = 5  # ✅ Aumentar a 5 iteraciones
     iteration = 0
+    function_was_executed = False
     
     while iteration < max_iterations:
         iteration += 1
         time.sleep(5)
-        print(f"\n{'='*60}")
+
         print(f"🔄 ITERACIÓN {iteration}/{max_iterations}")
+        print(f"📤 ENVIANDO A GEMINI (Historial Completo): {json.dumps(history, ensure_ascii=False, indent=2)}")
         
         # Llamar a Gemini
         data = _call_gemini_api(base_url, api_key, history)
-        print(f"📥 Data recibido: {data}")
+        print(f"📥 Data recibido: {json.dumps(data, ensure_ascii=False, indent=2)}")
         
-        if not data or "candidates" not in data:
-            return "Dame un momento por favor.", history
+        # ✅ Verificar si hay candidates
+        if not data or "candidates" not in data or len(data["candidates"]) == 0:
+            print("⚠️ No se recibieron candidates en la respuesta")
+            
+            if function_was_executed:
+                closing_message = "¡Muchas gracias! Ya tengo toda la información necesaria.\n\nEl siguiente paso es realizar un preanálisis con los datos que me has proporcionado. Este proceso puede tardar un poco, pero te aseguro que te daremos una respuesta lo más pronto posible. 😊\n\nSi el banco da un concepto favorable, te solicitaremos algunos documentos para continuar con el proceso.\n\n¡Gracias por tu tiempo y confianza! Que tengas un excelente día. 🌞"
+
+                timestamped_response = f"[{current_time}] {closing_message}"
+                history.append({
+                    "role": "model",
+                    "parts": [{"text": timestamped_response}]
+                })
+                return closing_message, history
+            
+            # Si es después de una función, esperar más tiempo y reintentar
+            if iteration > 1:
+                time.sleep(3)
+                continue
+            else:
+                return "Dame un momento por favor.", history
         
         candidate = data["candidates"][0]
+        
+        # ✅ Verificar que el candidate tenga content
+        if "content" not in candidate:
+            print("⚠️ El candidate no tiene content")
+            continue
+            
         message = candidate["content"]
         
         # Verificar si hay llamada a función
         parts = message.get("parts", [])
+        
+        if not parts or len(parts) == 0:
+            print("⚠️ No hay parts en el mensaje")
+            continue
+        
         function_call = next((p.get("functionCall") for p in parts if "functionCall" in p), None)
         
         if function_call:
-            # Añadir respuesta al historial SIN modificar (es una function call)
+            # Añadir respuesta al historial (incluye la function call)
             history.append(message)
             
             fn_name = function_call["name"]
             args = function_call["args"]
             
             if fn_name == "encuesta_grc":
-                text_before_function = next(
-                    (p.get("text", "") for p in parts if "text" in p), 
-                    ""
-                )
+                print(f"🔧 Ejecutando función: {fn_name}")
+                function_was_executed = True
                 
                 # ⭐ Ejecutar invocación directa a Lambda
                 api_result = _invoke_save_survey_lambda(args)
                 
                 # Añadir respuesta de función al historial
-                history.append({
-                    "role": "model",
+                function_response = {
+                    "role": "function", 
                     "parts": [{
                         "functionResponse": {
                             "name": fn_name,
-                            "response": {"result": api_result}
+                            "response": {
+                                "content": api_result  # Envía el string o dict directamente aquí
+                            }
                         }
                     }]
-                })
+                }
                 
-                if text_before_function:
-                    clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_before_function)
-                    while re.match(r'^\[\d{4}-\d{2}-\d{2}.*?\]', clean_text):
-                        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
-            
-                    # NO añadir al historial porque ya está en el message que agregamos arriba
-                    return clean_text.strip(), history
+                history.append(function_response)
                 
-                # Continuar el bucle para que Gemini genere respuesta final
+                print(f"✅ Función ejecutada. Resultado: {api_result}")
+                
+                # ✅ SIEMPRE continuar el bucle
                 continue
         
-        # Si llegamos aquí, es una respuesta de texto
+        # Si llegamos aquí, es una respuesta de texto final
         text_response = parts[0].get("text", "") if parts else ""
         
-        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_response)
+        if not text_response:
+            print("⚠️ No se recibió texto en la respuesta")
+            continue
         
+        # Limpiar timestamps del inicio
+        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_response)
         while re.match(r'^\[\d{4}-\d{2}-\d{2}.*?\]', clean_text):
-             clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
+            clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
         
         # AÑADIR TIMESTAMP A LA RESPUESTA DE VICKY
         timestamped_response = f"[{current_time}] {clean_text}"
@@ -438,7 +467,8 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
             "parts": [{"text": timestamped_response}]
         })
         
-        return clean_text, history  # Retornar texto SIN timestamp para el usuario
+        print(f"✅ Respuesta final generada: {clean_text[:100]}...")
+        return clean_text, history
     
     # Si se exceden las iteraciones
     return "Disculpa, hubo un problema procesando tu solicitud.", history
@@ -468,7 +498,6 @@ def _call_gemini_api(base_url: str, api_key: str, history: List[Dict], max_retri
         except requests.exceptions.RequestException as e:
             print(f"❌ Intento {attempt + 1}/{max_retries} falló: {str(e)}")
             if attempt < max_retries - 1:  # Si NO es el último intento
-                print(f"⏳ Esperando 8 segundos antes de reintentar...")
                 time.sleep(8)
             else:  # Último intento fallido
                 print(f"❌ Todos los intentos fallaron")
@@ -480,7 +509,7 @@ def _call_gemini_api(base_url: str, api_key: str, history: List[Dict], max_retri
 def _invoke_save_survey_lambda(arguments: Dict) -> str:
     """
     Invoca directamente la Lambda de guardado (sin pasar por API Gateway)
-    Retorna la instrucción que Gemini debe seguir para generar su respuesta
+    Retorna una instrucción para Gemini si es exitoso, o un mensaje de error
     """
     payload = {
         "message": {
@@ -493,8 +522,6 @@ def _invoke_save_survey_lambda(arguments: Dict) -> str:
         }
     }
     
-    print(f"📡 Invocando Lambda de guardado directamente...")
-    print(f"📦 Payload: {json.dumps(payload, indent=2, ensure_ascii=False)}")
     
     try:
         response = lambda_client.invoke(
@@ -508,21 +535,25 @@ def _invoke_save_survey_lambda(arguments: Dict) -> str:
         print(f"✅ Lambda Response Status: {response['StatusCode']}")
         print(f"📥 Lambda Response: {json.dumps(response_payload, indent=2, ensure_ascii=False)}")
         
-        # Parsear body
-        if 'body' in response_payload:
-            body = json.loads(response_payload['body'])
-        else:
-            body = response_payload
+        # ✅ Si el guardado fue exitoso (status 200), retornar la instrucción
+        if response['StatusCode'] == 200:
+            # Verificar que el body también tenga statusCode 200
+            if 'body' in response_payload:
+                body = json.loads(response_payload['body'])
+                if body.get('results'):
+                    print(f"✅ Encuesta guardada exitosamente en Google Sheets")
+                    # ✅ GENERAR LA INSTRUCCIÓN AQUÍ, NO TOMARLA DEL BODY
+                    instruction = "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
+                    print(f"📝 Instrucción generada para Gemini: {instruction}")
+                    return instruction
+            
+            # Fallback si la estructura es diferente pero el status es 200
+            print(f"✅ Lambda ejecutada correctamente (fallback)")
+            return "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
         
-        # Extraer el result (es una INSTRUCCIÓN para Gemini, no el mensaje final)
-        if "results" in body and isinstance(body["results"], list) and len(body["results"]) > 0:
-            instruction = body["results"][0].get("result", "")
-            print(f"📝 Instrucción para Gemini: {instruction}")
-            # ✅ Retornar la instrucción tal cual - Gemini la interpretará y generará su respuesta
-            return instruction
-        
-        # Fallback si no hay resultado
-        return "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis."
+        # Si el status no es 200
+        print(f"⚠️ Lambda retornó status diferente de 200: {response['StatusCode']}")
+        return "Informa al usuario que hubo un problema temporal al procesar su información y que intente nuevamente."
         
     except Exception as e:
         print(f"❌ Error invocando Lambda de guardado: {str(e)}")
