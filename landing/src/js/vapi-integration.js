@@ -496,7 +496,7 @@ async function sendChatMessage() {
   } catch (error) {
     console.error('❌ Error al enviar mensaje:', error);
     removeTypingIndicator();
-    addMessageToUI('Lo siento, hubo un error al procesar tu mensaje. Por favor intenta de nuevo.', 'assistant', true);
+    addMessageToUI('Dame un momento por favor', 'assistant', false);
   } finally {
     chatState.isLoading = false;
     input.focus();

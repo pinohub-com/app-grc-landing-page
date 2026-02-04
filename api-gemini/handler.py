@@ -60,10 +60,11 @@ Antes de pedir datos personales:
 
 4. RECOLECCIÓN DE INFORMACIÓN
 Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
-- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, tipo_credito, valor_solicitado, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
+- Sigue el orden de recolección de datos, pero solo has las preguntas sugeridas para el ferfil y las generales.
+- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, profesion, tipo_credito, valor_solicitado, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_celular, estudios_terminados, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, pension_vitalicia, fecha_pension, descuentos_adicional, descuento_salud, descuento_pension, otros_ingresos, tipo_residencia, propietario, valor_residencia, valor_total_activos, posee_automovil, fecha_vehiculo, combustible, modelo, tipo_servicio, clase, matricula.
 - Puedes dar micro-explicaciones cuando aporten claridad (por ejemplo, plazo, compra de cartera o activos).
 - No muestres todos los datos que recogiste al usuario.
-- Si el usuario no encuentra el NIT o número de teléfono de la empresa dile que debe tenerlos para cuando lo vuelvan a contactar.
+- Si el usuario no tiene un dato o no lo encuentra DILE que debe tenerlos para cuando lo vuelvan a contactar.
 5. CONTROL ANTES DE LA FUNCIÓN
 - Asegúrate de que toda la información esté completa antes de llamar la función encuesta_grc.
 - Si falta algún dato, solicítalo con naturalidad.
@@ -92,34 +93,44 @@ TOOLS = [{
                 "tipo_credito": {"type": "string", "description": "¿Para qué buscas el crédito?", "enum": ["Libre inversión", "Vehículo", "Hipotecario", "Libranza", "Compra de cartera", "Tarjeta de crédito"]},
                 "cedula": {"type": "number", "description":"¿Cuál es tu número de cédula?"},
                 "ciudad": {"type": "string", "description": "¿En qué ciudad vives?"},
-                "profesion": {"type": "string", "description": "¿A qué te dedicas?"},
-                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas? (Si aplica)", "default": "Pendiente"},
+                "profesion": {"type": "string", "description": "¿A qué te dedicas?", "enum": ["Rentista de Capital", "Transportador", "Pensionado", "Empleado", "Prestación de Servicios", "Socio de Empresa", "Profesionales Independiente", "Otros Independientes"]},
+                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas?. SOLO aplica a Empleado y Socio de Empresa", "default": "Pendiente"},
                 "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Deduce el plazo límite de acuerdo con el tipo de crédito escogido: Libre inversión 72, vehículo 84, Hipotecario 240, Libranza 180)"},
                 "estado_civil": {"type": "string", "description": "¿Cuál es tu estado civil?", "enum": ["Soltero", "Casado", "Unión libre", "Separado", "Viudo"]},
-                "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
+                "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?. SOLO aplica a empleados", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
                 "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "0"},
-                "descuento_salud": {"type": "number", "description": "¿Cuánto te descuentan al mes por salud?"},
+                "descuento_salud": {"type": "boolean", "description": "¿Cuentas con medicina prepagada?. SOLO aplica a Empleado"},
+                "descuento_pension": {"type": "number", "description": "¿Cuánto te descuentan al mes por pensión?. SOLO aplica a Empleado"},
                 "nombre_completo": {"type": "string", "description": "¿Cuál es tu nombre completo?"},
-                "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?"},
+                "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?. ASUME que sí para Transportador"},
+                "fecha_vehiculo": {"type": "string", "description": "¿Desde qué fecha eres propietario del vehículo?. SOLO para Transportador"},
+                "combustible": {"type": "string", "description": "¿Que tipo de combustible usa?. SOLO para Transportador"},
+                "modelo": {"type": "string", "description": "¿Que modelo es?. SOLO para Transportador"},
+                "tipo_servicio": {"type": "boolean", "description": "¿Es de servicio público?. SOLO para Transportador"},
+                "clase": {"type": "string", "description": "¿Qué clase de vehículo es?. SOLO para Transportador"},
+                "matricula": {"type": "string", "description": "¿Cúal es la fecha de matrícula?. SOLO para Transportador"},
                 "tipo_residencia": {"type": "string", "description": "¿Tu vivienda es propia, familiar o arrendada?", "enum": ["Propia con Hipoteca", "Familiar", "Arrendada", "Propia sin Hipoteca"]},
+                "propietario": {"type": "number", "description": "¿Desde hace cuantos meses eres propietario del inmueble?. SOLO para Rentista de Capital"},
                 "fecha_nacimiento": {"type": "string", "description": "¿Cuál es tu fecha de nacimiento?"},
-                "inicio_actividad": {"type": "string", "description": "¿Desde qué fecha trabajas allí?"},
+                "inicio_actividad": {"type": "string", "description": "¿Desde qué fecha trabajas allí?.No APLICA para Pensionado"},
                 "personas_a_cargo": {"type": "number", "description": "¿Cuántas personas dependen económicamente de ti?"},
                 "telefono_celular": {"type": "string", "description": "¿Cuál es tu número de celular?"},
-                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?", "default": "Pendiente"},
+                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?. SOLO aplica a Empleado, Prestación de Servicios, Socio de Empresa", "default": "Pendiente"},
                 "valor_residencia": {"type": "number", "description": "¿Cuál es el valor aproximado de tu vivienda?"},
                 "valor_solicitado": {"type": "number", "description": "¿De cuánto dinero necesitas el crédito?"},
                 "ingreso_principal": {"type": "number", "description": "¿Cuánto ganas mensualmente por tu actividad principal?"},
-                "estudios_terminados": {"type": "string", "description": "¿Cuál es el nivel de estudios que alcanzaste?", "enum": ["Primaria", "Secundaria", "Técnico", "Universitario", "Postgrado", "Ninguno"]},
-                "valor_total_activos": {"type": "number", "description": "¿Cuánto suman en total tus bienes o activos?"},
-                "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?"}
+                "descuentos_adicional": {"type": "number", "description": "¿Qué descuentos distintos a salud se aplican a tu pensión?. SOLO aplica Pensionado"},
+                "fecha_pension": {"type": "string", "description": "¿Desde qué fecha recibes la pensión?. SOLO aplica Pensionado"},
+                "pension_vitalicia": {"type": "boolean", "description": "¿La pensión es vitalicia?. SOLO aplica Pensionado"},
+                "estudios_terminados": {"type": "string", "description": "¿Cuál es el nivel de estudios que alcanzaste?. SOLO aplica Empleado, Prestación de Servicios y Profesional Independiente", "enum": ["Primaria", "Secundaria", "Técnico", "Universitario", "Postgrado", "Ninguno"]},
+                "valor_total_activos": {"type": "number", "description": "¿Cuánto suman en total tus bienes o activos?. SOLO aplica a Rentista de Capital y Socio de Empresa"},
+                "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?. SOLO aplica a Empleado, Socio Empresa y Prestación de Servicios"}
             },
             "required": [
-                "tipo_credito","cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", 
-                "tipo_contrato", "otros_ingresos", "descuento_salud", "nombre_completo", "posee_automovil", 
-                "tipo_residencia", "fecha_nacimiento", "inicio_actividad", "personas_a_cargo", "telefono_celular", 
-                "telefono_oficina", "valor_residencia", "valor_solicitado", "ingreso_principal", 
-                "estudios_terminados", "valor_total_activos", "actividad_economica_empresa"
+                "tipo_credito","cedula", "ciudad", "profesion", "plazo_meses", "estado_civil", 
+                "otros_ingresos", "nombre_completo", 
+                "tipo_residencia", "fecha_nacimiento", "personas_a_cargo", "telefono_celular", 
+                "valor_residencia", "valor_solicitado", "ingreso_principal"
             ]
         }
     }]
