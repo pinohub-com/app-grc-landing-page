@@ -89,7 +89,7 @@ def lambda_handler(event, context):
         "results": [
             {
                 "toolCallId": tool_call_id,
-                "result": "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
+                "result": "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis y preguntale si tiene más dudas que le puedas colaborar"
             }
         ]
     }

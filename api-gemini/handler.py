@@ -14,6 +14,7 @@ SSM_GEMINI_API_KEY_PATH = os.environ["SSM_GEMINI_API_KEY_PATH"]
 # SSM_GRC_API_URL_PATH = os.environ["SSM_GRC_API_URL_PATH"]
 SAVE_SURVEY_FUNCTION_NAME = os.environ["SAVE_SURVEY_FUNCTION_NAME"] 
 MODEL_NAME = os.environ.get("MODEL_NAME", "gemini-2.0-flash")
+GET_REQUIREMENTS_FUNCTION_NAME = os.environ["GET_REQUIREMENTS_FUNCTION_NAME"]
 
 # AWS Clients
 dynamodb = boto3.resource('dynamodb')
@@ -63,7 +64,7 @@ Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
 - Sigue el orden de recolección de datos, pero solo has las preguntas sugeridas para el ferfil y las generales.
 - Orden de recolección: nombre_completo, cedula, fecha_nacimiento, profesion, tipo_credito, valor_solicitado, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_celular, estudios_terminados, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, pension_vitalicia, fecha_pension, descuentos_adicional, descuento_salud, descuento_pension, otros_ingresos, tipo_residencia, propietario, valor_residencia, valor_total_activos, posee_automovil, fecha_vehiculo, combustible, modelo, tipo_servicio, clase, matricula.
 - Puedes dar micro-explicaciones cuando aporten claridad (por ejemplo, plazo, compra de cartera o activos).
-- No muestres todos los datos que recogiste al usuario.
+- No confirmes todos los datos que recogiste al usuario.
 - Si el usuario no tiene un dato o no lo encuentra DILE que debe tenerlos para cuando lo vuelvan a contactar.
 5. CONTROL ANTES DE LA FUNCIÓN
 - Asegúrate de que toda la información esté completa antes de llamar la función encuesta_grc.
@@ -71,8 +72,10 @@ Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
 - Nunca inventes información.
 
 6. CIERRE HUMANO
-- Explica los siguientes pasos del proceso (preanálisis y tiempos de respuesta).
+- Explica los siguientes pasos del proceso (preanálisis y estudio de viabilidad del crédito con repuesta lo mas pronto posible).
 - Indica que, si el banco da concepto favorable, luego se solicitarán documentos.
+- Pregunta si tiene alguna duda que le puedas colaborar.
+- Si el cliente desea concocer más información sobre requisitos y documentos que se le van a solicitar usa la función 'info_adicional'
 - Agradece una sola vez y despídete con calidez.
     
 IMPORTANTE: Solo cuando tengas TODOS estos datos, ejecuta la función 'encuesta_grc' y has las preguntas similar con la instrucción.
@@ -84,7 +87,8 @@ IMPORTANTE SOBRE EL FORMATO:
 
 # ====== DEFINICIÓN DE HERRAMIENTAS ======
 TOOLS = [{
-    "function_declarations": [{
+    "function_declarations": [
+        {
         "name": "encuesta_grc",
         "description": "Registra los datos completos del cliente en el sistema de GRC para preanálisis financiero.",
         "parameters": {
@@ -133,7 +137,23 @@ TOOLS = [{
                 "valor_residencia", "valor_solicitado", "ingreso_principal"
             ]
         }
-    }]
+    },
+    {
+        "name": "info_adicional",
+            "description": "Consulta los requisitos y documentos necesarios según el tipo de cliente (profesión).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "profesion": {
+                        "type": "string", 
+                        "description": "Tipo de cliente según su profesión u ocupación", 
+                        "enum": ["Rentista de Capital", "Transportador", "Pensionado", "Empleado", "Prestación de Servicios", "Socio de Empresa", "Profesionales Independiente", "Otros Independientes"]
+                    }
+                },
+                "required": ["profesion"]
+            }
+    }    
+        ]
 }]
 
 class DecimalEncoder(json.JSONEncoder):
@@ -176,7 +196,6 @@ def chat_handler(event, context):
         if not assistant_id:
             return _response(400, {"error": "El campo 'assistant_id' es obligatorio"})
         
-        print(f"📨 Session: {session_id} | Message: {user_message} | Assistant: {assistant_id}")
         
         # Obtener API key de Gemini
         gemini_api_key = _get_ssm_parameter(SSM_GEMINI_API_KEY_PATH)
@@ -208,7 +227,6 @@ def chat_handler(event, context):
         })
         
     except Exception as e:
-        print(f"❌ Error en chat_handler: {str(e)}")
         import traceback
         traceback.print_exc()
         return _response(500, {"error": f"Error interno: {str(e)}"})
@@ -254,7 +272,6 @@ def get_history_handler(event, context):
         })
         
     except Exception as e:
-        print(f"❌ Error en get_history_handler: {str(e)}")
         import traceback
         traceback.print_exc()
         return _response(500, {"error": str(e)})
@@ -267,7 +284,6 @@ def _get_ssm_parameter(parameter_name: str) -> str:
         response = ssm.get_parameter(Name=parameter_name, WithDecryption=True)
         return response['Parameter']['Value']
     except Exception as e:
-        print(f"❌ Error obteniendo parámetro SSM {parameter_name}: {str(e)}")
         raise
 
 
@@ -285,7 +301,6 @@ def _load_conversation_history(session_id: str) -> List[Dict]:
         item = response.get('Item')
         
         if not item or "gemini_history" not in item:
-            print(f"ℹ️ No se encontró historial para sesión {session_id}")
             return []
         
         history = json.loads(item["gemini_history"])
@@ -293,7 +308,6 @@ def _load_conversation_history(session_id: str) -> List[Dict]:
         return history
         
     except Exception as e:
-        print(f"⚠️ No se pudo cargar historial para {session_id}: {str(e)}")
         import traceback
         traceback.print_exc()
         return []
@@ -354,7 +368,6 @@ def _save_conversation_turn(session_id: str, user_message: str, vicky_response: 
         
         
     except Exception as e:
-        print(f"❌ Error guardando en DynamoDB: {str(e)}")
         import traceback
         traceback.print_exc()
 
@@ -375,16 +388,11 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
         iteration += 1
         time.sleep(5)
 
-        print(f"🔄 ITERACIÓN {iteration}/{max_iterations}")
-        print(f"📤 ENVIANDO A GEMINI (Historial Completo): {json.dumps(history, ensure_ascii=False, indent=2)}")
-        
         # Llamar a Gemini
         data = _call_gemini_api(base_url, api_key, history)
-        print(f"📥 Data recibido: {json.dumps(data, ensure_ascii=False, indent=2)}")
         
         # ✅ Verificar si hay candidates
         if not data or "candidates" not in data or len(data["candidates"]) == 0:
-            print("⚠️ No se recibieron candidates en la respuesta")
             
             if function_was_executed:
                 closing_message = "¡Muchas gracias! Ya tengo toda la información necesaria.\n\nEl siguiente paso es realizar un preanálisis con los datos que me has proporcionado para darte una respuesta lo más pronto posible. 😊\n\nSi el banco da un concepto favorable, te solicitaremos algunos documentos para continuar con el proceso.\n\n¡Gracias por tu tiempo y confianza! ¿Hay algo más en lo que te pueda ayudar?.🌞"
@@ -407,7 +415,6 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
         
         # ✅ Verificar que el candidate tenga content
         if "content" not in candidate:
-            print("⚠️ El candidate no tiene content")
             continue
             
         message = candidate["content"]
@@ -416,7 +423,6 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
         parts = message.get("parts", [])
         
         if not parts or len(parts) == 0:
-            print("⚠️ No hay parts en el mensaje")
             continue
         
         function_call = next((p.get("functionCall") for p in parts if "functionCall" in p), None)
@@ -428,11 +434,12 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
             fn_name = function_call["name"]
             args = function_call["args"]
             
+            
+            # ✅ MANEJAR AMBAS FUNCIONES
             if fn_name == "encuesta_grc":
-                print(f"🔧 Ejecutando función: {fn_name}")
                 function_was_executed = True
                 
-                # ⭐ Ejecutar invocación directa a Lambda
+                # Ejecutar invocación directa a Lambda
                 api_result = _invoke_save_survey_lambda(args)
                 
                 # Añadir respuesta de función al historial
@@ -442,7 +449,7 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
                         "functionResponse": {
                             "name": fn_name,
                             "response": {
-                                "content": api_result  # Envía el string o dict directamente aquí
+                                "content": api_result
                             }
                         }
                     }]
@@ -450,16 +457,39 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
                 
                 history.append(function_response)
                 
-                print(f"✅ Función ejecutada. Resultado: {api_result}")
                 
-                # ✅ SIEMPRE continuar el bucle
+                # Continuar el bucle
+                continue
+            
+            # ✅ NUEVA FUNCIÓN - INFO ADICIONAL
+            elif fn_name == "info_adicional":
+                function_was_executed = True
+                
+                # Ejecutar invocación directa a Lambda de requisitos
+                api_result = _invoke_get_requirements_lambda(args)
+                
+                # Añadir respuesta de función al historial
+                function_response = {
+                    "role": "function",
+                    "parts": [{
+                        "functionResponse": {
+                            "name": fn_name,
+                            "response": {
+                                "content": api_result
+                            }
+                        }
+                    }]
+                }
+                
+                history.append(function_response)
+                
+                
                 continue
         
         # Si llegamos aquí, es una respuesta de texto final
         text_response = parts[0].get("text", "") if parts else ""
         
         if not text_response:
-            print("⚠️ No se recibió texto en la respuesta")
             continue
         
         # Limpiar timestamps del inicio
@@ -476,7 +506,6 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
             "parts": [{"text": timestamped_response}]
         })
         
-        print(f"✅ Respuesta final generada: {clean_text[:100]}...")
         return clean_text, history
     
     # Si se exceden las iteraciones
@@ -497,19 +526,14 @@ def _call_gemini_api(base_url: str, api_key: str, history: List[Dict], max_retri
             
             response = requests.post(base_url, params=params, json=payload, timeout=30)
             
-            print(f"🔍 DEBUG GEMINI - Status Code: {response.status_code}")
-            print(f"🔍 DEBUG GEMINI - Respuesta RAW: {response.text}")
-            
             response.raise_for_status()
             
             return response.json()
             
         except requests.exceptions.RequestException as e:
-            print(f"❌ Intento {attempt + 1}/{max_retries} falló: {str(e)}")
             if attempt < max_retries - 1:  # Si NO es el último intento
                 time.sleep(8)
             else:  # Último intento fallido
-                print(f"❌ Todos los intentos fallaron")
                 return {}
     
     return {}
@@ -541,8 +565,6 @@ def _invoke_save_survey_lambda(arguments: Dict) -> str:
         
         response_payload = json.loads(response['Payload'].read())
         
-        print(f"✅ Lambda Response Status: {response['StatusCode']}")
-        print(f"📥 Lambda Response: {json.dumps(response_payload, indent=2, ensure_ascii=False)}")
         
         # ✅ Si el guardado fue exitoso (status 200), retornar la instrucción
         if response['StatusCode'] == 200:
@@ -550,26 +572,99 @@ def _invoke_save_survey_lambda(arguments: Dict) -> str:
             if 'body' in response_payload:
                 body = json.loads(response_payload['body'])
                 if body.get('results'):
-                    print(f"✅ Encuesta guardada exitosamente en Google Sheets")
                     # ✅ GENERAR LA INSTRUCCIÓN AQUÍ, NO TOMARLA DEL BODY
                     instruction = "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
-                    print(f"📝 Instrucción generada para Gemini: {instruction}")
                     return instruction
             
             # Fallback si la estructura es diferente pero el status es 200
-            print(f"✅ Lambda ejecutada correctamente (fallback)")
             return "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
         
         # Si el status no es 200
-        print(f"⚠️ Lambda retornó status diferente de 200: {response['StatusCode']}")
         return "Informa al usuario que hubo un problema temporal al procesar su información y que intente nuevamente."
         
     except Exception as e:
-        print(f"❌ Error invocando Lambda de guardado: {str(e)}")
         import traceback
         traceback.print_exc()
         return "Informa al usuario que hubo un problema temporal al procesar su información."
 
+def _invoke_get_requirements_lambda(arguments: Dict) -> str:
+    """
+    Invoca directamente la Lambda de consulta de requisitos
+    Retorna una instrucción para Gemini con los requisitos y documentos
+    """
+    
+    # ✅ LOG 1: Ver qué argumentos estás enviando
+    print(f"📋 [GET_REQUIREMENTS] Argumentos recibidos: {json.dumps(arguments, ensure_ascii=False)}")
+
+    payload = {
+        "message": {
+            "toolCalls": [{
+                "id": str(uuid.uuid4()),
+                "function": {
+                    "arguments": arguments
+                }
+            }]
+        }
+    }
+    
+    # ✅ LOG 2: Ver el payload completo que se envía
+    print(f"📦 [GET_REQUIREMENTS] Payload a enviar: {json.dumps(payload, ensure_ascii=False)}")
+    
+    try:
+        # ✅ LOG 3: Confirmar que se está invocando
+        print(f"🚀 [GET_REQUIREMENTS] Invocando Lambda: {GET_REQUIREMENTS_FUNCTION_NAME}")
+        
+        response = lambda_client.invoke(
+            FunctionName=GET_REQUIREMENTS_FUNCTION_NAME,
+            InvocationType='RequestResponse',
+            Payload=json.dumps(payload)
+        )
+        
+        # ✅ LOG 4: Ver el StatusCode de la respuesta
+        print(f"📊 [GET_REQUIREMENTS] StatusCode de Lambda: {response['StatusCode']}")
+        
+        response_payload = json.loads(response['Payload'].read())
+        
+        # ✅ LOG 5: Ver el payload completo de la respuesta
+        print(f"📥 [GET_REQUIREMENTS] Response payload: {json.dumps(response_payload, cls=DecimalEncoder, ensure_ascii=False)}")
+        
+        # Si el status es 200
+        if response['StatusCode'] == 200:
+            # Verificar que el body tenga la estructura correcta
+            if 'body' in response_payload:
+                body = json.loads(response_payload['body'])
+                
+                # ✅ LOG 6: Ver el contenido del body
+                print(f"📄 [GET_REQUIREMENTS] Body parseado: {json.dumps(body, ensure_ascii=False)}")
+                
+                if body.get('results'):
+                    result_text = body['results'][0].get('result', '')
+                    print(f"✅ [GET_REQUIREMENTS] Retornando resultado exitoso")
+                    return result_text
+            
+            # Fallback si la estructura es diferente pero el status es 200
+            print(f"⚠️ [GET_REQUIREMENTS] Status 200 pero estructura inesperada")
+            return "Informa al usuario que se están consultando los requisitos específicos para su perfil."
+        
+        # Si no es 404, es otro error
+        if response['StatusCode'] == 404:
+            print(f"❌ [GET_REQUIREMENTS] Perfil no encontrado (404)")
+            return "Informa al usuario que aún no tenemos requisitos específicos configurados para su perfil, pero que un asesor lo contactará pronto."
+        
+        # Cualquier otro status
+        print(f"⚠️ [GET_REQUIREMENTS] Status inesperado: {response['StatusCode']}")
+        return "Informa al usuario que hubo un problema temporal consultando los requisitos.1"
+        
+    except Exception as e:
+        # ✅ LOG 7: Ver el error completo con traceback
+        import traceback
+        print(f"💥 [GET_REQUIREMENTS] ERROR en except:")
+        print(f"    Tipo: {type(e).__name__}")
+        print(f"    Mensaje: {str(e)}")
+        print(f"    Traceback completo:")
+        traceback.print_exc()
+        return "Informa al usuario que hubo un problema temporal consultando los requisitos.2"
+    
 def _response(status_code: int, body: Dict) -> Dict:
     """Helper para generar respuestas HTTP consistentes"""
     return {

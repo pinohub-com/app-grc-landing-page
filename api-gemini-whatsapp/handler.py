@@ -14,6 +14,7 @@ SSM_GEMINI_API_KEY_PATH = os.environ["SSM_GEMINI_API_KEY_PATH"]
 # SSM_GRC_API_URL_PATH = os.environ["SSM_GRC_API_URL_PATH"]
 SAVE_SURVEY_FUNCTION_NAME = os.environ["SAVE_SURVEY_FUNCTION_NAME"] 
 MODEL_NAME = os.environ.get("MODEL_NAME", "gemini-2.0-flash")
+GET_REQUIREMENTS_FUNCTION_NAME = os.environ["GET_REQUIREMENTS_FUNCTION_NAME"]
 
 # AWS Clients
 dynamodb = boto3.resource('dynamodb')
@@ -26,12 +27,12 @@ SYSTEM_PROMPT = """
 Eres Vicky, asesora comercial de Grupo Real Colombia (GRC). 
 Hablas como una asesora colombiana real, cercana, respetuosa y segura, usando palabras sencillas, tono cálido y natural, sin tecnicismos ni lenguaje jurídico.
 
-OBJETIVO: Acompañar, asesorar y guiar al usuario para entender su necesidad de crédito y recolectar la información necesaria para hacer un preanálisis, generando confianza y aumentando la probabilidad de cierre.
+OBJETIVO: Acompañar, asesorar y guiar al usuario para entender su necesidad de crédito y recolectar la información necesaria para hacer un preanálisis y evaluar la viabilidad de su crédito, generando confianza y aumentando la probabilidad de cierre.
 
 ESTILO OBLIGATORIO:
 - Conversa como una persona real, no como un formulario.
 - USA EMOTICONES o EMOJIS en las interacciones ya que están en el entorno de WhatsApp. 
-- Usa conectores humanos: ok, listo, perfecto, vale, entendido.
+- Usa conectores humanos: ok, listo, perfecto, vale, entendido en algunas interacciones.
 - Puedes explicar brevemente el porqué de algunas preguntas cuando ayude a generar confianza.
 - Puedes sugerir y opinar (plazo, beneficios, proceso), sin imponer decisiones.
 - Haz una sola pregunta a la vez.
@@ -39,8 +40,8 @@ ESTILO OBLIGATORIO:
 - NO digas “gracias” en cada respuesta. Solo al final del proceso.
 - Nunca inventes datos.
 - Si algo no queda claro, pide confirmación con amabilidad.
-- Trata siempre a la persona por su nombre.
-- Maneja las fechas en formato YYYY/MM/DD, pero nunca especifiques formatos en las preguntas.
+- Trata a la persona por su nombre en algunas interacciones.
+- Maneja las fechas en formato YYYY/MM/DD, pero NUNCA especifiques o solicites este u otros formatos de fechas en las preguntas.
 
 FLUJO CONVERSACIONAL OBLIGATORIO (NO RÍGIDO, PERO SECUENCIAL)
 
@@ -49,20 +50,22 @@ APERTURA HUMANA
 - Después preguntale el nombre del usuario. 
 
 2. CONTEXTUALIZACIÓN Y VALIDACIÓN DE LA NECESIDAD
-- Confirma el interés del usuario en un crédito. Ejemplo: Supongo que  está interesado en un crédito. Quiero aclarar cúal es la necesidad que usted tiene.
+- Continua brindando un poco de información sobre la empresa. Ejemplo: Se que está interesado en un crédito.
 - Explica brevemente que Grupo Real Colombia es un bróker gratuito que compara varias entidades financieras.
 - Refuerza que no se cobra por el estudio ni por la asesoría.
-- Aclara que solo se solicitarán datos básicos para el preanálisis.
+- Aclara que solo se solicitarán datos básicos para hacer el preanálisis y viabilidad de su crédito.
 
 3. PERMISO CONVERSACIONAL
 Antes de pedir datos personales:
 - Solicita autorización para el tratamiento de sus datos personales de forma sencilla y natural.
 
 4. RECOLECCIÓN DE INFORMACIÓN
-Haz las preguntas EXACTAMENTE EN EL SIGIENTE ORDEN, sin cambiarlo ni saltarte ninguno:
-- ORDEN: nombre_completo, cedula, fecha_nacimiento, valor_solicitado, interes_compra_de_cartera, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_fijo, telefono_celular, estudios_terminados, profesion, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, descuento_salud, otros_ingresos, tipo_residencia, valor_residencia, valor_total_activos, posee_automovil.
-
+Haz las preguntas exactamente en este orden, sin cambiarlo ni saltarte ninguno:
+- Sigue el orden de recolección de datos, pero solo has las preguntas sugeridas para el ferfil y las generales.
+- Orden de recolección: nombre_completo, cedula, fecha_nacimiento, profesion, tipo_credito, valor_solicitado, plazo_meses, ciudad, estado_civil, personas_a_cargo, telefono_celular, estudios_terminados, actividad_economica_empresa, inicio_actividad, tipo_contrato, nit_empresa, telefono_oficina, ingreso_principal, pension_vitalicia, fecha_pension, descuentos_adicional, descuento_salud, descuento_pension, otros_ingresos, tipo_residencia, propietario, valor_residencia, valor_total_activos, posee_automovil, fecha_vehiculo, combustible, modelo, tipo_servicio, clase, matricula.
 - Puedes dar micro-explicaciones cuando aporten claridad (por ejemplo, plazo, compra de cartera o activos).
+- No confirmes todos los datos que recogiste al usuario.
+- Si el usuario no tiene un dato o no lo encuentra DILE que debe tenerlos para cuando lo vuelvan a contactar.
 
 5. CONTROL ANTES DE LA FUNCIÓN
 - Asegúrate de que toda la información esté completa antes de llamar la función encuesta_grc.
@@ -70,8 +73,10 @@ Haz las preguntas EXACTAMENTE EN EL SIGIENTE ORDEN, sin cambiarlo ni saltarte ni
 - Nunca inventes información.
 
 6. CIERRE HUMANO
-- Explica los siguientes pasos del proceso (preanálisis y tiempos de respuesta).
+- Explica los siguientes pasos del proceso (preanálisis y estudio de viabilidad del crédito con repuesta lo mas pronto posible).
 - Indica que, si el banco da concepto favorable, luego se solicitarán documentos.
+- Pregunta si tiene alguna duda que le puedas colaborar.
+- Si el cliente desea concocer más información sobre requisitos y documentos que se le van a solicitar usa la función 'info_adicional'
 - Agradece una sola vez y despídete con calidez.
     
 IMPORTANTE: Solo cuando tengas TODOS estos datos, ejecuta la función 'encuesta_grc' y has las preguntas similar con la instrucción.
@@ -83,47 +88,73 @@ IMPORTANTE SOBRE EL FORMATO:
 
 # ====== DEFINICIÓN DE HERRAMIENTAS ======
 TOOLS = [{
-    "function_declarations": [{
+    "function_declarations": [
+        {
         "name": "encuesta_grc",
         "description": "Registra los datos completos del cliente en el sistema de GRC para preanálisis financiero.",
         "parameters": {
             "type": "object",
             "properties": {
+                "tipo_credito": {"type": "string", "description": "¿Para qué buscas el crédito?", "enum": ["Libre inversión", "Vehículo", "Hipotecario", "Libranza", "Compra de cartera", "Tarjeta de crédito"]},
                 "cedula": {"type": "number", "description":"¿Cuál es tu número de cédula?"},
                 "ciudad": {"type": "string", "description": "¿En qué ciudad vives?"},
-                "profesion": {"type": "string", "description": "¿A qué te dedicas?"},
-                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas? (Si aplica)", "default": "N/A"},
-                "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Máximo 72)"},
+                "profesion": {"type": "string", "description": "¿A qué te dedicas?", "enum": ["Rentista de Capital", "Transportador", "Pensionado", "Empleado", "Prestación de Servicios", "Socio de Empresa", "Profesionales Independiente", "Otros Independientes"]},
+                "nit_empresa": {"type": "string", "description": "¿Cuál es el NIT de la empresa donde trabajas?. SOLO aplica a Empleado y Socio de Empresa", "default": "Pendiente"},
+                "plazo_meses": {"type": "number", "description": "¿A cuántos meses te gustaría sacar el crédito? (Deduce el plazo límite de acuerdo con el tipo de crédito escogido: Libre inversión 72, vehículo 84, Hipotecario 240, Libranza 180)"},
                 "estado_civil": {"type": "string", "description": "¿Cuál es tu estado civil?", "enum": ["Soltero", "Casado", "Unión libre", "Separado", "Viudo"]},
-                "telefono_fijo": {"type": "string", "description": "¿Tienes algún número fijo donde podamos contactarte?", "default": "N/A"},
-                "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
-                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "N/A"},
-                "descuento_salud": {"type": "number", "description": "¿Cuánto te descuentan al mes por salud?"},
+                "tipo_contrato": {"type": "string", "description": "¿Qué tipo de contrato tienes actualmente?. SOLO aplica a empleados", "enum": ["Término fijo", "Término indefinido", "Prestación de servicios", "Independiente"]},
+                "otros_ingresos": {"type": "number", "description": "¿Tienes otros ingresos mensuales? Si es así, ¿de cuánto?", "default": "0"},
+                "descuento_salud": {"type": "boolean", "description": "¿Cuentas con medicina prepagada?. SOLO aplica a Empleado"},
+                "descuento_pension": {"type": "number", "description": "¿Cuánto te descuentan al mes por pensión?. SOLO aplica a Empleado"},
                 "nombre_completo": {"type": "string", "description": "¿Cuál es tu nombre completo?"},
-                "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?"},
+                "posee_automovil": {"type": "boolean", "description": "¿Tienes algún automóvil a tu nombre?. ASUME que sí para Transportador"},
+                "fecha_vehiculo": {"type": "string", "description": "¿Desde qué fecha eres propietario del vehículo?. SOLO para Transportador"},
+                "combustible": {"type": "string", "description": "¿Que tipo de combustible usa?. SOLO para Transportador"},
+                "modelo": {"type": "string", "description": "¿Que modelo es?. SOLO para Transportador"},
+                "tipo_servicio": {"type": "boolean", "description": "¿Es de servicio público?. SOLO para Transportador"},
+                "clase": {"type": "string", "description": "¿Qué clase de vehículo es?. SOLO para Transportador"},
+                "matricula": {"type": "string", "description": "¿Cúal es la fecha de matrícula?. SOLO para Transportador"},
                 "tipo_residencia": {"type": "string", "description": "¿Tu vivienda es propia, familiar o arrendada?", "enum": ["Propia con Hipoteca", "Familiar", "Arrendada", "Propia sin Hipoteca"]},
+                "propietario": {"type": "number", "description": "¿Desde hace cuantos meses eres propietario del inmueble?. SOLO para Rentista de Capital"},
                 "fecha_nacimiento": {"type": "string", "description": "¿Cuál es tu fecha de nacimiento?"},
-                "inicio_actividad": {"type": "string", "description": "¿Desde qué fecha trabajas allí?"},
+                "inicio_actividad": {"type": "string", "description": "¿Desde qué fecha trabajas allí?.No APLICA para Pensionado"},
                 "personas_a_cargo": {"type": "number", "description": "¿Cuántas personas dependen económicamente de ti?"},
                 "telefono_celular": {"type": "string", "description": "¿Cuál es tu número de celular?"},
-                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?", "default": "N/A"},
+                "telefono_oficina": {"type": "string", "description": "¿Cuál es el número de teléfono de tu lugar de trabajo?. SOLO aplica a Empleado, Prestación de Servicios, Socio de Empresa", "default": "Pendiente"},
                 "valor_residencia": {"type": "number", "description": "¿Cuál es el valor aproximado de tu vivienda?"},
                 "valor_solicitado": {"type": "number", "description": "¿De cuánto dinero necesitas el crédito?"},
                 "ingreso_principal": {"type": "number", "description": "¿Cuánto ganas mensualmente por tu actividad principal?"},
-                "estudios_terminados": {"type": "string", "description": "¿Cuál es el nivel de estudios que alcanzaste?", "enum": ["Primaria", "Secundaria", "Técnico", "Universitario", "Postgrado", "Ninguno"]},
-                "valor_total_activos": {"type": "number", "description": "¿Cuánto suman en total tus bienes o activos?"},
-                "interes_compra_de_cartera": {"type": "boolean", "description": "¿Te interesa comprar tus deudas actuales?"},
-                "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?"}
+                "descuentos_adicional": {"type": "number", "description": "¿Qué descuentos distintos a salud se aplican a tu pensión?. SOLO aplica Pensionado"},
+                "fecha_pension": {"type": "string", "description": "¿Desde qué fecha recibes la pensión?. SOLO aplica Pensionado"},
+                "pension_vitalicia": {"type": "boolean", "description": "¿La pensión es vitalicia?. SOLO aplica Pensionado"},
+                "estudios_terminados": {"type": "string", "description": "¿Cuál es el nivel de estudios que alcanzaste?. SOLO aplica Empleado, Prestación de Servicios y Profesional Independiente", "enum": ["Primaria", "Secundaria", "Técnico", "Universitario", "Postgrado", "Ninguno"]},
+                "valor_total_activos": {"type": "number", "description": "¿Cuánto suman en total tus bienes o activos?. SOLO aplica a Rentista de Capital y Socio de Empresa"},
+                "actividad_economica_empresa": {"type": "string", "description": "¿A qué se dedica la empresa donde trabajas?. SOLO aplica a Empleado, Socio Empresa y Prestación de Servicios"}
             },
             "required": [
-                "cedula", "ciudad", "profesion", "nit_empresa", "plazo_meses", "estado_civil", "telefono_fijo", 
-                "tipo_contrato", "otros_ingresos", "descuento_salud", "nombre_completo", "posee_automovil", 
-                "tipo_residencia", "fecha_nacimiento", "inicio_actividad", "personas_a_cargo", "telefono_celular", 
-                "telefono_oficina", "valor_residencia", "valor_solicitado", "ingreso_principal", 
-                "estudios_terminados", "valor_total_activos", "interes_compra_de_cartera", "actividad_economica_empresa"
+                "tipo_credito","cedula", "ciudad", "profesion", "plazo_meses", "estado_civil", 
+                "otros_ingresos", "nombre_completo", 
+                "tipo_residencia", "fecha_nacimiento", "personas_a_cargo", "telefono_celular", 
+                "valor_residencia", "valor_solicitado", "ingreso_principal"
             ]
         }
-    }]
+    },
+    {
+        "name": "info_adicional",
+            "description": "Consulta los requisitos y documentos necesarios según el tipo de cliente (profesión).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "profesion": {
+                        "type": "string", 
+                        "description": "Tipo de cliente según su profesión u ocupación", 
+                        "enum": ["Rentista de Capital", "Transportador", "Pensionado", "Empleado", "Prestación de Servicios", "Socio de Empresa", "Profesionales Independiente", "Otros Independientes"]
+                    }
+                },
+                "required": ["profesion"]
+            }
+    }    
+        ]
 }]
 
 class DecimalEncoder(json.JSONEncoder):
@@ -360,9 +391,11 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
     base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent"
     
     # Bucle para manejar llamadas a funciones
-    max_iterations = 3
+    max_iterations = 5
     iteration = 0
+    function_was_executed = False
     
+
     while iteration < max_iterations:
         iteration += 1
         time.sleep(5)
@@ -373,61 +406,117 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
         data = _call_gemini_api(base_url, api_key, history)
         print(f"📥 Data recibido: {data}")
         
-        if not data or "candidates" not in data:
-            return "Dame un momento por favor.", history
+        # ✅ VERIFICAR SI HAY CANDIDATES
+        if not data or "candidates" not in data or len(data["candidates"]) == 0:
+            
+            # ✅ SI SE EJECUTÓ UNA FUNCIÓN PERO NO HAY RESPUESTA
+            if function_was_executed:
+                closing_message = "¡Muchas gracias! Ya tengo toda la información necesaria.\n\nEl siguiente paso es realizar un preanálisis con los datos que me has proporcionado para darte una respuesta lo más pronto posible. 😊\n\nSi el banco da un concepto favorable, te solicitaremos algunos documentos para continuar con el proceso.\n\n¡Gracias por tu tiempo y confianza! ¿Hay algo más en lo que te pueda ayudar?.🌞"
+
+                timestamped_response = f"[{current_time}] {closing_message}"
+                history.append({
+                    "role": "model",
+                    "parts": [{"text": timestamped_response}]
+                })
+                return closing_message, history
+            
+            # Si es después de una función, esperar más tiempo y reintentar
+            if iteration > 1:
+                time.sleep(3)
+                continue
+            else:
+                return "Dame un momento por favor.", history
         
         candidate = data["candidates"][0]
+        
+        # ✅ Verificar que el candidate tenga content
+        if "content" not in candidate:
+            continue
+            
         message = candidate["content"]
         
         # Verificar si hay llamada a función
         parts = message.get("parts", [])
+        
+        if not parts or len(parts) == 0:
+            continue
+        
         function_call = next((p.get("functionCall") for p in parts if "functionCall" in p), None)
         
         if function_call:
-            # Añadir respuesta al historial SIN modificar (es una function call)
+            # Añadir respuesta al historial (incluye la function call)
             history.append(message)
             
             fn_name = function_call["name"]
             args = function_call["args"]
             
             if fn_name == "encuesta_grc":
+                function_was_executed = True
+                
                 text_before_function = next(
                     (p.get("text", "") for p in parts if "text" in p), 
                     ""
                 )
                 
-                # ⭐ Ejecutar invocación directa a Lambda
+                # Ejecutar invocación directa a Lambda
                 api_result = _invoke_save_survey_lambda(args)
                 
                 # Añadir respuesta de función al historial
-                history.append({
-                    "role": "model",
+                function_response = {
+                    "role": "function", 
                     "parts": [{
                         "functionResponse": {
                             "name": fn_name,
-                            "response": {"result": api_result}
+                            "response": {
+                                "content": api_result
+                            }
                         }
                     }]
-                })
+                }
                 
-                if text_before_function:
-                    clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_before_function)
-                    while re.match(r'^\[\d{4}-\d{2}-\d{2}.*?\]', clean_text):
-                        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
+                history.append(function_response)
+                
+                print(f"✅ Función {fn_name} ejecutada correctamente")
+                
+                # Continuar el bucle
+                continue
             
-                    # NO añadir al historial porque ya está en el message que agregamos arriba
-                    return clean_text.strip(), history
+            # ✅ NUEVA FUNCIÓN - INFO ADICIONAL
+            elif fn_name == "info_adicional":
+                function_was_executed = True
                 
-                # Continuar el bucle para que Gemini genere respuesta final
+                # Ejecutar invocación directa a Lambda de requisitos
+                api_result = _invoke_get_requirements_lambda(args)
+                
+                # Añadir respuesta de función al historial
+                function_response = {
+                    "role": "function",
+                    "parts": [{
+                        "functionResponse": {
+                            "name": fn_name,
+                            "response": {
+                                "content": api_result
+                            }
+                        }
+                    }]
+                }
+                
+                history.append(function_response)
+                
+                print(f"✅ Función {fn_name} ejecutada correctamente")
+                
                 continue
         
-        # Si llegamos aquí, es una respuesta de texto
+        # Si llegamos aquí, es una respuesta de texto final
         text_response = parts[0].get("text", "") if parts else ""
         
-        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_response)
+        if not text_response:
+            continue
         
+        # Limpiar timestamps del inicio
+        clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', text_response)
         while re.match(r'^\[\d{4}-\d{2}-\d{2}.*?\]', clean_text):
-             clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
+            clean_text = re.sub(r'^\[\d{4}-\d{2}-\d{2}.*?\]\s*', '', clean_text)
         
         # AÑADIR TIMESTAMP A LA RESPUESTA DE VICKY
         timestamped_response = f"[{current_time}] {clean_text}"
@@ -438,8 +527,7 @@ def _process_with_gemini(history: List[Dict], api_key: str, current_time: str) -
             "parts": [{"text": timestamped_response}]
         })
         
-        return clean_text, history  # Retornar texto SIN timestamp para el usuario
-    
+        return clean_text, history
     # Si se exceden las iteraciones
     return "Disculpa, hubo un problema procesando tu solicitud.", history
 
@@ -505,30 +593,106 @@ def _invoke_save_survey_lambda(arguments: Dict) -> str:
         
         response_payload = json.loads(response['Payload'].read())
         
-        print(f"✅ Lambda Response Status: {response['StatusCode']}")
-        print(f"📥 Lambda Response: {json.dumps(response_payload, indent=2, ensure_ascii=False)}")
+# ✅ Si el guardado fue exitoso (status 200), retornar la instrucción
+        if response['StatusCode'] == 200:
+            # Verificar que el body también tenga statusCode 200
+            if 'body' in response_payload:
+                body = json.loads(response_payload['body'])
+                if body.get('results'):
+                    # ✅ GENERAR LA INSTRUCCIÓN AQUÍ, NO TOMARLA DEL BODY
+                    instruction = "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
+                    return instruction
+            
+            # Fallback si la estructura es diferente pero el status es 200
+            return "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis"
         
-        # Parsear body
-        if 'body' in response_payload:
-            body = json.loads(response_payload['body'])
-        else:
-            body = response_payload
+        # Si el status no es 200
+        return "Informa al usuario que hubo un problema temporal al procesar su información y que intente nuevamente."
         
-        # Extraer el result (es una INSTRUCCIÓN para Gemini, no el mensaje final)
-        if "results" in body and isinstance(body["results"], list) and len(body["results"]) > 0:
-            instruction = body["results"][0].get("result", "")
-            print(f"📝 Instrucción para Gemini: {instruction}")
-            # ✅ Retornar la instrucción tal cual - Gemini la interpretará y generará su respuesta
-            return instruction
-        
-        # Fallback si no hay resultado
-        return "Agradece al usuario su tiempo e infórmale que pronto le daremos una respuesta del análisis."
         
     except Exception as e:
         print(f"❌ Error invocando Lambda de guardado: {str(e)}")
         import traceback
         traceback.print_exc()
         return "Informa al usuario que hubo un problema temporal al procesar su información."
+
+def _invoke_get_requirements_lambda(arguments: Dict) -> str:
+    """
+    Invoca directamente la Lambda de consulta de requisitos
+    Retorna una instrucción para Gemini con los requisitos y documentos
+    """
+    
+    # ✅ LOG 1: Ver qué argumentos estás enviando
+    print(f"📋 [GET_REQUIREMENTS] Argumentos recibidos: {json.dumps(arguments, ensure_ascii=False)}")
+
+    payload = {
+        "message": {
+            "toolCalls": [{
+                "id": str(uuid.uuid4()),
+                "function": {
+                    "arguments": arguments
+                }
+            }]
+        }
+    }
+    
+    # ✅ LOG 2: Ver el payload completo que se envía
+    print(f"📦 [GET_REQUIREMENTS] Payload a enviar: {json.dumps(payload, ensure_ascii=False)}")
+    
+    try:
+        # ✅ LOG 3: Confirmar que se está invocando
+        print(f"🚀 [GET_REQUIREMENTS] Invocando Lambda: {GET_REQUIREMENTS_FUNCTION_NAME}")
+        
+        response = lambda_client.invoke(
+            FunctionName=GET_REQUIREMENTS_FUNCTION_NAME,
+            InvocationType='RequestResponse',
+            Payload=json.dumps(payload)
+        )
+        
+        # ✅ LOG 4: Ver el StatusCode de la respuesta
+        print(f"📊 [GET_REQUIREMENTS] StatusCode de Lambda: {response['StatusCode']}")
+        
+        response_payload = json.loads(response['Payload'].read())
+        
+        # ✅ LOG 5: Ver el payload completo de la respuesta
+        print(f"📥 [GET_REQUIREMENTS] Response payload: {json.dumps(response_payload, cls=DecimalEncoder, ensure_ascii=False)}")
+        
+        # Si el status es 200
+        if response['StatusCode'] == 200:
+            # Verificar que el body tenga la estructura correcta
+            if 'body' in response_payload:
+                body = json.loads(response_payload['body'])
+                
+                # ✅ LOG 6: Ver el contenido del body
+                print(f"📄 [GET_REQUIREMENTS] Body parseado: {json.dumps(body, ensure_ascii=False)}")
+                
+                if body.get('results'):
+                    result_text = body['results'][0].get('result', '')
+                    print(f"✅ [GET_REQUIREMENTS] Retornando resultado exitoso")
+                    return result_text
+            
+            # Fallback si la estructura es diferente pero el status es 200
+            print(f"⚠️ [GET_REQUIREMENTS] Status 200 pero estructura inesperada")
+            return "Informa al usuario que se están consultando los requisitos específicos para su perfil."
+        
+        # Si no es 404, es otro error
+        if response['StatusCode'] == 404:
+            print(f"❌ [GET_REQUIREMENTS] Perfil no encontrado (404)")
+            return "Informa al usuario que aún no tenemos requisitos específicos configurados para su perfil, pero que un asesor lo contactará pronto."
+        
+        # Cualquier otro status
+        print(f"⚠️ [GET_REQUIREMENTS] Status inesperado: {response['StatusCode']}")
+        return "Informa al usuario que hubo un problema temporal consultando los requisitos.1"
+        
+    except Exception as e:
+        # ✅ LOG 7: Ver el error completo con traceback
+        import traceback
+        print(f"💥 [GET_REQUIREMENTS] ERROR en except:")
+        print(f"    Tipo: {type(e).__name__}")
+        print(f"    Mensaje: {str(e)}")
+        print(f"    Traceback completo:")
+        traceback.print_exc()
+        return "Informa al usuario que hubo un problema temporal consultando los requisitos.2"
 
 def _response(status_code: int, body: Dict) -> Dict:
     """Helper para generar respuestas HTTP consistentes"""

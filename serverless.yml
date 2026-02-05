@@ -24,7 +24,9 @@ provider:
     SAVE_SURVEY_FUNCTION_NAME: app-grc-unified-save-survey-${self:provider.stage}
     SSM_VAPI_ASSISTANT_ID_PATH: /grc/vapi/assistant-id
     SSM_VAPI_API_KEY_PATH: /grc/vapi/api-key
-  
+    CLIENT_REQUIREMENTS_TABLE: ${self:custom.clientRequirementsTable}
+    GET_REQUIREMENTS_FUNCTION_NAME: app-grc-unified-get-requirements-${self:provider.stage}
+    
   iam:
     role:
       statements:
@@ -41,9 +43,18 @@ provider:
         
         - Effect: Allow
           Action:
+            - dynamodb:GetItem
+            - dynamodb:Query
+          Resource:
+            - !Sub 'arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/app-grc-unified-client-requirements-${self:provider.stage}'
+
+        - Effect: Allow
+          Action:
             - lambda:InvokeFunction
           Resource:
             - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:app-grc-unified-save-survey-${self:provider.stage}'
+            - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:app-grc-unified-get-requirements-${self:provider.stage}'
+
         
         # SSM Parameter access para todos los servicios
         - Effect: Allow
@@ -99,6 +110,8 @@ custom:
   
   # DynamoDB table name
   conversationsTable: app-grc-unified-conversations-${self:provider.stage}
+
+  clientRequirementsTable: app-grc-unified-client-requirements-${self:provider.stage}
   
   # Python requirements configuration (ahora integrado en Serverless v4)
   pythonRequirements:
@@ -231,6 +244,30 @@ functions:
         - '!api-vapi/**'
         - '!api-whatsapp/**'
         - '!landing/**'
+
+# API Info Adicional - Get Requirements Function
+  getClientRequirements:
+    handler: api-info-adicional/handler.lambda_handler
+    name: app-grc-unified-get-requirements-${self:provider.stage}
+    description: Get client requirements and documents by profession type
+    timeout: 10
+    memorySize: 128
+    package:
+      patterns:
+        - 'api-info-adicional/**'
+        - '!api-gemini/**'
+        - '!api-gemini-whatsapp/**'
+        - '!api-survey/**'
+        - '!api-vapi/**'
+        - '!api-whatsapp/**'
+        - '!landing/**'
+    environment:
+      CLIENT_REQUIREMENTS_TABLE: ${self:custom.clientRequirementsTable}
+    events:  
+    - httpApi:
+        path: /api/info-adicional/requirements  
+        method: post
+
 # ========================================
 # RECURSOS DE INFRAESTRUCTURA
 # ========================================
@@ -377,6 +414,22 @@ resources:
           - Key: Stage
             Value: ${self:provider.stage}
 
+    ClientRequirementsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: app-grc-unified-client-requirements-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: tipo_cliente
+            AttributeType: S
+        KeySchema:
+          - AttributeName: tipo_cliente
+            KeyType: HASH
+        Tags:
+          - Key: Service
+            Value: app-grc-unified
+          - Key: Stage
+            Value: ${self:provider.stage}
   # ========================================
   # OUTPUTS
   # ========================================
@@ -450,7 +503,20 @@ resources:
       Value: !Ref ConversationsTable
       Export:
         Name: app-grc-unified-${self:provider.stage}-conversations-table
+        
+    ClientRequirementsTableName:
+      Description: DynamoDB Client Requirements Table Name
+      Value: !Ref ClientRequirementsTable
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-client-requirements-table
     
+    # ✅ NUEVO OUTPUT para Lambda ARN
+    GetClientRequirementsFunctionArn:
+      Description: Get Client Requirements Lambda Function ARN
+      Value: !GetAtt GetClientRequirementsLambdaFunction.Arn
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-get-requirements-arn
+
     # Lambda Function ARNs
     SaveSurveyFunctionArn:
       Description: Save Survey Lambda Function ARN
@@ -474,4 +540,10 @@ resources:
       Description: Chat WhatsApp Lambda Function ARN
       Value: !GetAtt ChatWhatsAppLambdaFunction.Arn
       Export:
-        Name: app-grc-unified-${self:provider.stage}-chat-whatsapp-arn    
+        Name: app-grc-unified-${self:provider.stage}-chat-whatsapp-arn
+
+    GetRequirementsEndpoint:
+      Description: Get Client Requirements API Endpoint
+      Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/info-adicional/requirements'
+      Export:
+        Name: app-grc-unified-${self:provider.stage}-get-requirements-endpoint    

@@ -55,7 +55,7 @@ const chatState = {
  */
 async function fetchVapiConfig() {
   try {
-    // 🔥 REEMPLAZA ESTA URL CON TU ENDPOINT REAL
+
     const API_ENDPOINT = 'https://w028ziyow5.execute-api.us-east-1.amazonaws.com/api/vapi/config';
     
     const response = await fetch(API_ENDPOINT);
@@ -516,7 +516,7 @@ function addMessageToUI(message, sender, isError = false) {
     messageDiv.innerHTML = `
       <div style="display: flex; justify-content: flex-end; animation: slideIn 0.3s ease;">
         <div style="background: linear-gradient(135deg, #2D9CDB 0%, #1a7bb5 100%); color: white; padding: 0.9rem 1.2rem; border-radius: 18px 18px 4px 18px; max-width: 75%; box-shadow: 0 2px 8px rgba(45, 156, 219, 0.2);">
-          <p style="margin: 0; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(message)}</p>
+          <div style="margin: 0; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(message)}</div>
         </div>
       </div>
     `;
@@ -528,7 +528,7 @@ function addMessageToUI(message, sender, isError = false) {
       <div style="display: flex; gap: 0.8rem; animation: slideIn 0.3s ease;">
         <img src="img/vicky.png" alt="Vicky" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; align-self: flex-end;">
         <div style="background: ${bgColor}; padding: 0.9rem 1.2rem; border-radius: 18px 18px 18px 4px; max-width: 75%; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-          <p style="margin: 0; color: ${textColor}; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(message)}</p>
+          <div style="margin: 0; color: ${textColor}; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(message)}</div>
         </div>
       </div>
     `;
@@ -584,7 +584,43 @@ function removeTypingIndicator() {
  * Escapa HTML para prevenir XSS
  */
 function escapeHtml(text) {
+  if (!text) return '';
+  
+  // 1. Escapar HTML peligroso primero
   const div = document.createElement('div');
   div.textContent = text;
-  return div.innerHTML;
+  let safe = div.innerHTML;
+  
+  // 2. Convertir Markdown a HTML
+  safe = safe
+    // Negritas: **texto**
+    .replace(/\*\*([^\*\n]+)\*\*/g, '<strong>$1</strong>')
+    
+    // Cursivas: *texto* (evitar conflicto con listas)
+    .replace(/(?<!\*)\*(?!\*)([^\*\n]+)\*(?!\*)/g, '<em>$1</em>')
+    
+    // Saltos de línea (doble salto = párrafo nuevo)
+    .replace(/\n\n/g, '</p><p style="margin: 0.5rem 0;">')
+    .replace(/\n/g, '<br>')
+    
+    // Listas con viñetas: * item o • item
+    .replace(/^[•\*]\s+(.+)$/gm, '<li>$1</li>')
+    
+    // Links: [texto](url)
+    .replace(/\[([^\]]+)\]\(([^\)]+)\)/g, 
+      '<a href="$2" target="_blank" rel="noopener noreferrer" style="color: #2D9CDB; text-decoration: underline;">$1</a>');
+  
+  // 3. Envolver listas en <ul>
+  if (safe.includes('<li>')) {
+    safe = safe.replace(/(<li>.*?<\/li>\s*)+/gs, (match) => {
+      return `<ul style="margin: 0.5rem 0; padding-left: 1.5rem; list-style-type: disc;">${match}</ul>`;
+    });
+  }
+  
+  // 4. Envolver en <p> si no hay párrafos
+  if (!safe.includes('<p>') && !safe.includes('<ul>')) {
+    safe = `<p style="margin: 0;">${safe}</p>`;
+  }
+  
+  return safe;
 }
