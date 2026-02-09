@@ -2,7 +2,10 @@
     <div class="container">
         <div class="section-header" style="margin-bottom: 2rem; text-align: center;">
             <h2 class="section-title">Nuestros Servicios</h2>
-            <p class="section-subtitle">Soluciones integrales para el sector financiero y más allá.</p>
+            <p class="section-subtitle" style="font-size: 1.1rem; color: var(--color-primary-dark); max-width: 800px; margin: 0 auto 2rem;">
+                Más que créditos: somos tu aliado financiero integral. 
+                <strong>Explora todas las soluciones que tenemos para mejorar tu calidad de vida y proteger lo que más valoras</strong>.
+            </p>
         </div>
         <div class="modern-card-container">
             <div class="services-content">
@@ -29,27 +32,31 @@
                             stroke-width="2" marker-end="url(#arrowhead-servicios)" />
                     </svg>
 
-                    <div class="servicio-step servicio-step-1">
+                    <!-- Consumo -->
+                    <a href="#consumo" class="servicio-step servicio-step-1">
                         <img src="img/servicios/consumo.png" alt="Consumo">
                         <div class="servicio-title">Consumo</div>
-                    </div>
+                    </a>
 
-                    <div class="servicio-step servicio-step-2">
+                    <!-- Crédito Hipotecario y de Vehículo -->
+                    <a href="#credito-hipotecario" class="servicio-step servicio-step-2">
                         <img src="img/servicios/hipotecavehiculo.png" alt="Crédito Hipotecario">
                         <div class="servicio-title">Crédito Hipotecario y de Vehículo</div>
-                    </div>
+                    </a>
 
-                    <div class="servicio-step servicio-step-3">
-                        <img src="img/servicios/pensionados.png"
-                            alt="Crédito para pensionados">
+                    <!-- Pensionados -->
+                    <a href="#credito-pensionados" class="servicio-step servicio-step-3">
+                        <img src="img/servicios/pensionados.png" alt="Crédito para pensionados">
                         <div class="servicio-title">Crédito para Pensionados, Reportados y No Reportados</div>
-                    </div>
+                    </a>
 
-                    <div class="servicio-step servicio-step-4">
+                    <!-- Medicina prepagada y seguros -->
+                    <a href="#seguros" class="servicio-step servicio-step-4">
                         <img src="img/servicios/salud.png" alt="Medicina prepagada y seguros">
                         <div class="servicio-title">Medicina prepagada y seguros</div>
-                    </div>
+                    </a>
 
+                    <!-- Viajes y turismo (sin enlace) -->
                     <div class="servicio-step servicio-step-5">
                         <img src="img/servicios/viajes.png" alt="Viajes y turismo">
                         <div class="servicio-title">Viajes y turismo</div>
@@ -92,8 +99,13 @@
         transform: translate(-50%, -50%);
         width: 140px;
         z-index: 2;
-        /*cursor: pointer;*/
+        cursor: pointer;
         transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .servicio-step-5 {
+        cursor: default;
     }
 
     .servicio-title {
@@ -102,6 +114,7 @@
         color: #4A90E2;
         line-height: 1.2;
         text-shadow: 0 0 10px #fff;
+        transition: color 0.3s ease;
     }
 
     .servicio-step img {
@@ -113,18 +126,24 @@
         outline: 2px solid #4A90E2;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         background: white;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, outline-color 0.3s ease;
     }
 
-    /*.servicio-step:hover {
+    /* Efectos hover solo para enlaces (no para turismo) */
+    a.servicio-step:hover {
         z-index: 10;
     }
 
-    .servicio-step:hover img {
-        transform: scale(1.1);
-        box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1), 0 10px 25px rgba(74, 144, 226, 0.35);
+    a.servicio-step:hover img {
+        transform: scale(1.15);
+        box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.2), 0 10px 30px rgba(74, 144, 226, 0.4);
         outline-color: #0056b3;
-    }*/
+    }
+
+    a.servicio-step:hover .servicio-title {
+        color: #0056b3;
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
+    }
 
     /* Coordenadas pentagonales (5 puntos) */
     .servicio-step-1 {
@@ -164,6 +183,11 @@
 
     /* RESPONSIVE: Mobile Layout (similar a pensionados) */
     @media (max-width: 768px) {
+        .section-subtitle {
+            font-size: 0.95rem !important;
+            padding: 0 1rem;
+        }
+
         .servicios-cycle-wrapper {
             width: 100%;
             max-width: 400px;
@@ -197,10 +221,10 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
 
-        /*.servicio-step:hover {
+        a.servicio-step:hover {
             transform: translateY(-3px) !important;
             box-shadow: 0 8px 25px rgba(74, 144, 226, 0.2);
-        }*/
+        }
 
         .servicio-step img {
             width: 80px;
@@ -210,9 +234,9 @@
             outline: 2px solid #4A90E2;
         }
 
-        /*.servicio-step:hover img {
-            transform: scale(1.05);
-        }*/
+        a.servicio-step:hover img {
+            transform: scale(1.08);
+        }
 
         .servicio-title {
             font-size: 0.95rem;

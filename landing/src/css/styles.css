@@ -124,7 +124,7 @@ h6 {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    padding: 1rem 0;
+    padding: 0.5rem 0;
     z-index: 1000;
     transition: var(--transition);
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
@@ -141,12 +141,12 @@ h6 {
     -webkit-backdrop-filter: blur(10px);
     box-shadow: var(--shadow-sm);
     z-index: 1000;
-    padding: 1rem 0;
+    padding: 0.5rem 0;
     transition: var(--transition);
 }
 
 .navbar.scrolled {
-    padding: 0.8rem 0;
+    padding: 0.5rem 0;
     box-shadow: var(--shadow-md);
 }
 
@@ -2559,7 +2559,7 @@ h6 {
 }
 
 .hero-title {
-    font-size: 3.5rem;
+    font-size: 2.5rem;
     font-weight: 800;
     margin-bottom: 1.5rem;
     line-height: 1.2;

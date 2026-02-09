@@ -585,7 +585,7 @@ function updateFooterYear() {
 // Console Message
 // ===================================
 function logWelcomeMessage() {
-    console.log('%c🧠 PinoHub - Desarrollo de Software con IA', 'color: #9db56c; font-size: 20px; font-weight: bold;');
+    console.log('%c🧠 Pinohub - Desarrollo de Software con IA', 'color: #9db56c; font-size: 20px; font-weight: bold;');
     console.log('%c¿Interesado en trabajar con nosotros? Contáctanos!', 'color: #4a5a3f; font-size: 14px;');
 }
 

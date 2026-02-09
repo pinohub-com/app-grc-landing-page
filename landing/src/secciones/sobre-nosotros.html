@@ -1,17 +1,67 @@
 <!-- Hero Banner -->
 <section class="hero-modern" id="sobre-nosotros" style="position: relative; overflow: hidden; min-height: 500px;">
     <div class="container hero-content" style="position: relative; z-index: 2;">
-        <div class="hero-text-wrapper" style="max-width: 60%;">
-            <h1 class="hero-title">Descubre el Futuro Financiero con GRC</h1>
+        <div class="hero-text-wrapper" style="max-width: 85%;">
+            <h1 class="hero-title">¿Necesitas un crédito? En <span style="background: linear-gradient(to right, #fef08a, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text">GRC</span> te ayudamos a encontrar la mejor opción <span style="background: linear-gradient(to right, #fef08a, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text">100% GRATIS</span> </h1>            
             <p class="hero-subtitle" style="margin-top: 0.5rem; font-size: 2rem; line-height: 1.2;">
-                Obtén <span
-                    style="background: linear-gradient(to right, #fef08a, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 600; font-size: 2.3rem;">asesoría
-                    gratuita</span> y encuentra la solución perfecta para ti.
+                Comparamos <span style="background: linear-gradient(to right, #fef08a, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 600; font-size: 2.3rem;">más de 15 bancos</span> 
+                para que <span style="background: linear-gradient(to right, #fef08a, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 600; font-size: 2.3rem;">ahorres miles de pesos</span>
             </p>
+            <div class="hero-cta" style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <!-- Botón WhatsApp -->
+                <a href="https://wa.me/573001234567?text=Hola,%20quiero%20información%20sobre%20créditos" 
+                   target="_blank" 
+                   class="btn-whatsapp-hero" 
+                   style="
+                    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(37, 211, 102, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fab fa-whatsapp" style="font-size: 1.05rem;"></i>
+                    Escribir por WhatsApp
+                </a>
+
+                <!-- Botón Vicky (usa el ID que ya tienes configurado) -->
+                <button 
+                   id="vicky-call-btn"
+                   class="btn-vicky-hero vicky-call-btn" 
+                   style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    cursor: pointer;
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fas fa-headset" style="font-size: 0.975rem;"></i>
+                    Hablar con Vicky
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Imagen de la mujer en la DERECHA -->
+    <!-- Imagen de la mujer en la DERECHA (SIN CAMBIOS - como estaba originalmente) -->
     <div class="hero-image-right" style="
         position: absolute;
         right: 0;
@@ -34,6 +84,53 @@
 
 <!-- Estilos responsive -->
 <style>
+    /* Hover effects para los botones - MÁS LLAMATIVOS */
+    .btn-whatsapp-hero:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(37, 211, 102, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .btn-vicky-hero:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* Efecto de brillo en los botones */
+    .btn-whatsapp-hero::before,
+    .btn-vicky-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-whatsapp-hero:hover::before,
+    .btn-vicky-hero:hover::before {
+        left: 100%;
+    }
+
+    /* Animación de pulsación */
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .btn-whatsapp-hero,
+    .btn-vicky-hero {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .btn-whatsapp-hero:hover,
+    .btn-vicky-hero:hover {
+        animation: none;
+    }
+
     /* Desktop - como está ahora */
     @media (min-width: 992px) {
         .hero-modern {
@@ -56,22 +153,31 @@
         }
 
         .hero-title {
-            font-size: 2.5rem !important;
+            font-size: 2.2rem !important;
         }
 
         .hero-subtitle {
-            font-size: 1.5rem !important;
+            font-size: 1.4rem !important;
         }
 
         .hero-subtitle span {
-            font-size: 1.7rem !important;
+            font-size: 1.6rem !important;
+        }
+
+        .hero-benefits {
+            margin-top: 1.5rem !important;
+        }
+
+        .btn-whatsapp-hero, .btn-vicky-hero {
+            padding: 0.75rem 1.5rem !important;
+            font-size: 0.75rem !important;
         }
     }
 
     /* Mobile */
     @media (max-width: 768px) {
         .hero-modern {
-            min-height: 500px !important;
+            min-height: 550px !important;
             padding: 0 !important;
             display: flex;
             align-items: center;
@@ -111,7 +217,7 @@
         }
 
         .hero-title {
-            font-size: 1.8rem !important;
+            font-size: 1.6rem !important;
             color: #fff !important;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
             margin-bottom: 1rem !important;
@@ -119,14 +225,49 @@
         }
 
         .hero-subtitle {
-            font-size: 1.2rem !important;
+            font-size: 1.1rem !important;
             color: #fff !important;
             text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
         }
 
         .hero-subtitle span {
-            font-size: 1.4rem !important;
+            font-size: 1.3rem !important;
             text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Beneficios en mobile */
+        .hero-benefits {
+            margin-top: 1.5rem !important;
+        }
+
+        .hero-benefits span {
+            font-size: 0.95rem !important;
+        }
+
+        /* Botones en mobile */
+        .hero-cta {
+            margin-top: 2rem !important;
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+
+        .btn-whatsapp-hero, .btn-vicky-hero {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 0.825rem 1.125rem !important;
+            font-size: 0.75rem !important;
+        }
+
+        /* Trust badges en mobile */
+        .hero-trust {
+            margin-top: 1.5rem !important;
+            gap: 1rem !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+        }
+
+        .hero-trust span {
+            font-size: 0.85rem !important;
         }
 
         .about-content-section .row {
@@ -153,7 +294,7 @@
     /* Mobile pequeño */
     @media (max-width: 480px) {
         .hero-modern {
-            min-height: 450px !important;
+            min-height: 520px !important;
         }
 
         .hero-content {
@@ -167,7 +308,7 @@
         }
 
         .hero-title {
-            font-size: 1.5rem !important;
+            font-size: 1.4rem !important;
         }
 
         .hero-subtitle {
@@ -176,6 +317,15 @@
 
         .hero-subtitle span {
             font-size: 1.2rem !important;
+        }
+
+        .hero-benefits span {
+            font-size: 0.9rem !important;
+        }
+
+        .btn-whatsapp-hero, .btn-vicky-hero {
+            padding: 0.75rem 0.9rem !important;
+            font-size: 0.7125rem !important;
         }
 
         .about-content-section>div>div {
@@ -195,10 +345,16 @@
             <div class="row" style="display: flex; flex-wrap: wrap; gap: 4rem; align-items: flex-start;">
                 <!-- Left: Text -->
                 <div style="flex: 1; min-width: 300px;">
-                    <h2 style="font-size: 2rem; color: var(--color-primary); margin-bottom: 1.5rem;">¿Qué es GRC?</h2>
-                    <p style="text-align: justify; color: var(--color-primary-dark);">
-                        Somos expertos en alianzas financieras. Conectamos clientes con soluciones ágiles e innovadoras,
-                        respaldados por un equipo humano con amplia experiencia en el sector.
+                    <!-- ✅ TÍTULO MEJORADO -->
+                    <h2 style="font-size: 2rem; color: var(--color-primary); margin-bottom: 1.5rem;">
+                        ¿Por qué elegir a Grupo Real Colombia?
+                    </h2>
+                    <!-- ✅ DESCRIPCIÓN MEJORADA -->
+                    <p style="text-align: justify; color: var(--color-primary-dark); line-height: 1.8; font-size: 1.05rem;">
+                        Somos tu aliado independiente en el mundo financiero. No trabajamos para un solo banco, 
+                        <strong>trabajamos para ti</strong>. Comparamos las ofertas de más de 15 entidades para 
+                        encontrar el crédito con la mejor tasa, las cuotas más bajas y las condiciones que realmente 
+                        se ajustan a tu bolsillo. <strong>Sin costo, sin letra pequeña</strong>.
                     </p>
                 </div>
 
@@ -209,17 +365,19 @@
                         style="background: linear-gradient(180deg, rgba(45, 156, 219, 0.35) 0%, rgba(255, 255, 255, 0.95) 100%); padding: 2.5rem; border-radius: 16px; border-left: 4px solid var(--color-primary);">
                         <h3
                             style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary); font-size: 1.3rem;">
-                            <i class="fas fa-star" style="color: var(--color-primary);"></i> Propósito
+                            <i class="fas fa-bullseye" style="color: var(--color-primary);"></i> Nuestro Propósito
                         </h3>
-                        <p style="font-size: 1rem; color: var(--color-primary-dark); line-height: 1.7;">
-                            Hacer que el financiamiento sea simple y accesible. Te acompañamos con créditos ágiles que
-                            se adaptan a ti, sin complicaciones ni trámites interminables.
+                        <!-- ✅ PROPÓSITO MEJORADO -->
+                        <p style="font-size: 1rem; color: var(--color-primary-dark); line-height: 1.7; text-align: justify;">
+                            Que <strong>nunca vuelvas a pagar intereses de más</strong>. Queremos que cada peso 
+                            cuente y que obtengas el financiamiento que mereces de forma rápida, transparente y 
+                            sin complicaciones. Tu ahorro es nuestro éxito.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- Corporate Values -->
+            <!-- 
             <div class="corporate-values" style="margin-top: 5rem; text-align: center;">
                 <h3 style="font-size: 1.5rem; margin-bottom: 2.5rem; color: var(--color-primary);">Valores Corporativos
                 </h3>
@@ -247,7 +405,7 @@
                     </div>
 
                 </div>
-            </div>
+            </div> -->
 
         </div>
     </div>

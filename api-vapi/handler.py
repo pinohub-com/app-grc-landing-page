@@ -25,7 +25,6 @@ def lambda_handler(event, context):
             "apiKey": api_key
         }
         
-        print(f"✅ Configuración de Vapi enviada correctamente")
         return _response(200, response_data)
         
     except Exception as e:

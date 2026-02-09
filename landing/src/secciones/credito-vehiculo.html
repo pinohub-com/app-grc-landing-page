@@ -1,39 +1,277 @@
 <!-- Sección: Crédito de Vehículo -->
 <section class="credito-vehiculo" id="credito-vehiculo" style="padding: 4rem 0; background-color: #f9f9f9;">
     <div class="container">
-        <div class="section-header" style="text-align: center; margin-bottom: 3rem;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
             <h2 class="section-title">Crédito de Vehículo</h2>
-            <p class="section-subtitle">Aliados para tu próximo vehículo</p>
+            <p class="section-subtitle" style="font-size: 1.1rem; color: var(--color-primary-dark); max-width: 800px; margin: 0 auto 1.5rem;">
+                ¿Quieres estrenar carro o moto? 
+                <strong>Comparamos las mejores opciones de financiamiento para que manejes tu vehículo ideal sin pagar de más</strong>.
+            </p>
+            
+            <!-- Beneficios destacados -->
+            <div class="vehiculo-benefits" style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Cuotas más bajas</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Aprobación rápida</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Carros nuevos y usados</span>
+                </div>
+            </div>
+
+            <!-- Botones CTA -->
+            <div class="vehiculo-cta" style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem;">
+                <!-- Botón WhatsApp -->
+                <a href="https://wa.me/573001234567?text=Hola,%20necesito%20información%20sobre%20crédito%20de%20vehículo" 
+                   target="_blank" 
+                   class="btn-whatsapp-vehiculo" 
+                   style="
+                    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(37, 211, 102, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fab fa-whatsapp" style="font-size: 1.05rem;"></i>
+                    Cotizar por WhatsApp
+                </a>
+
+                <!-- Botón Vicky -->
+                <button 
+                   class="btn-vicky-vehiculo vicky-call-btn" 
+                   style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    cursor: pointer;
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fas fa-headset" style="font-size: 0.975rem;"></i>
+                    Hablar con Vicky
+                </button>
+            </div>
         </div>
 
-        <div class="modern-card-container">
-            <div class="credito-grid"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; align-items: stretch; justify-items: center;">
-                <div class="grc-card">
-                    <img src="img/consumo/banco-de-bogota.png" alt="Occiauto">
+        <!-- Carrusel de Bancos -->
+        <div class="modern-card-container vehiculo-container" style="max-width: 1200px; background: linear-gradient(180deg, rgba(45, 156, 219, 0.35) 0%, rgba(255, 255, 255, 0.95) 100%); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); padding: 3rem; border: 1px solid rgba(45, 156, 219, 0.1); position: relative; overflow: hidden;">
+            <h3 class="vehiculo-column-title" style="text-align: center; color: var(--color-primary); margin-bottom: 2rem; font-size: 1.3rem; font-weight: 600;">
+                <i class="fas fa-handshake"></i> Aliados
+            </h3>
+
+            <div class="carousel-track-vehiculo" style="
+                display: flex;
+                gap: 2rem;
+                align-items: center;
+                width: max-content;
+            ">
+                <!-- Primer set de bancos -->
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/consumo/banco-de-bogota.png" alt="Banco de Bogotá" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/vehigrupo.png" alt="VehiCredi">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/vehigrupo.png" alt="VehiGrupo" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/sufi.png" alt="Sufi">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/sufi.png" alt="Sufi" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/banco-finandina.png" alt="Banco Finandina">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/banco-finandina.png" alt="Banco Finandina" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/occiauto.png" alt="Occiauto">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/occiauto.png" alt="Occiauto" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/bbva.png" alt="Occiauto">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/bbva.png" alt="BBVA" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/finesa.png" alt="Occiauto">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/finesa.png" alt="Finesa" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="grc-card">
-                    <img src="img/credito/Santander.png" alt="Occiauto">
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/Santander.png" alt="Santander" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+
+                <!-- Segundo set de bancos (duplicado exacto) -->
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/consumo/banco-de-bogota.png" alt="Banco de Bogotá" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/vehigrupo.png" alt="VehiGrupo" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/sufi.png" alt="Sufi" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/banco-finandina.png" alt="Banco Finandina" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/occiauto.png" alt="Occiauto" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/bbva.png" alt="BBVA" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/finesa.png" alt="Finesa" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-vehiculo" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/credito/Santander.png" alt="Santander" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+    /* Carrusel infinito para vehículo */
+    .carousel-track-vehiculo {
+        animation: scroll-infinite-vehiculo 35s linear infinite;
+    }
+
+    @keyframes scroll-infinite-vehiculo {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            /* Cada item tiene 180px + 2rem (32px) de gap = 212px
+               8 items = 1696px es exactamente la mitad del track */
+            transform: translateX(-1696px);
+        }
+    }
+
+    .carousel-track-vehiculo:hover {
+        animation-play-state: paused;
+    }
+
+    /* Asegurar que el contenedor no muestre scroll */
+    .vehiculo-container {
+        -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    }
+
+    /* Efectos hover para los botones de vehículo */
+    .btn-whatsapp-vehiculo:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(37, 211, 102, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .btn-vicky-vehiculo:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* Efecto de brillo en los botones */
+    .btn-whatsapp-vehiculo::before,
+    .btn-vicky-vehiculo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-whatsapp-vehiculo:hover::before,
+    .btn-vicky-vehiculo:hover::before {
+        left: 100%;
+    }
+
+    /* RESPONSIVE: Tablet */
+    @media (max-width: 991px) {
+        .vehiculo-benefits {
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem !important;
+        }
+    }
+
+    /* RESPONSIVE: Mobile */
+    @media (max-width: 768px) {
+        .vehiculo-cta {
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+
+        .btn-whatsapp-vehiculo, 
+        .btn-vicky-vehiculo {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 0.825rem 1.125rem !important;
+            font-size: 0.75rem !important;
+        }
+
+        .section-subtitle {
+            font-size: 0.95rem !important;
+            padding: 0 1rem;
+        }
+
+        .vehiculo-benefits {
+            gap: 0.75rem !important;
+        }
+
+        .vehiculo-benefits div {
+            font-size: 0.9rem;
+        }
+
+        .vehiculo-column-title {
+            font-size: 1.2rem;
+        }
+    }
+
+    /* Mobile pequeño: ajustes adicionales */
+    @media (max-width: 480px) {
+        .vehiculo-container {
+            padding: 2rem 1.5rem !important;
+        }
+
+        .vehiculo-column-title {
+            font-size: 1.1rem;
+        }
+
+        .btn-whatsapp-vehiculo, 
+        .btn-vicky-vehiculo {
+            padding: 0.75rem 0.9rem !important;
+            font-size: 0.7125rem !important;
+        }
+
+        .vehiculo-benefits div span {
+            font-size: 0.85rem;
+        }
+
+        .carousel-item-vehiculo {
+            width: 150px !important;
+        }
+
+        .carousel-item-vehiculo img {
+            max-height: 38px !important;
+            max-width: 98px !important;
+        }
+    }
+</style>

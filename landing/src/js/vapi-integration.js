@@ -70,7 +70,6 @@ async function fetchVapiConfig() {
     vapiConfig.assistant = config.assistant;
     vapiConfig.apiKey = config.apiKey;
     
-    console.log('✅ Configuración de Vapi cargada correctamente');
     return true;
     
   } catch (error) {
@@ -138,16 +137,19 @@ function hideNativeVapiButton() {
  * Vincula el botón personalizado con Vapi
  */
 function attachCustomButton() {
-  const vickyButton = document.getElementById('vicky-call-btn');
+  // ✅ Usar querySelectorAll para capturar TODOS los botones con la clase
+  const vickyButtons = document.querySelectorAll('.vicky-call-btn');
   
-  if (vickyButton) {
-    vickyButton.addEventListener('click', function(e) {
-      e.preventDefault();
-      showActionSelector();
+  if (vickyButtons.length > 0) {
+    vickyButtons.forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        showActionSelector();
+      });
     });
     
   } else {
-    console.warn('⚠️ Botón #vicky-call-btn no encontrado en el DOM');
+    console.warn('⚠️ No se encontraron botones con clase .vicky-call-btn');
   }
 }
 

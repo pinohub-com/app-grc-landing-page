@@ -1,67 +1,401 @@
-<section class="seguros" id="seguros">
+<!-- Sección: Seguros -->
+<section class="seguros" id="seguros" style="padding: 4rem 0; background-color: #fff;">
     <div class="container">
         <!-- Parte 1: Medicina Prepagada (Coomeva) -->
-        <div class="section-header">
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
             <h2 class="section-title">Medicina Prepagada</h2>
-            <p class="section-subtitle">Alianzas exclusivas para tu bienestar</p>
-        </div>
-
-        <div class="modern-card-container" style="margin-bottom: 3rem;">
-            <div class="coomeva-grid">
-                <div class="coomeva-item">
-                    <img src="img/seguros/coomeva-cooperativa.png" alt="Coomeva Cooperativa">
+            <p class="section-subtitle" style="font-size: 1.1rem; color: var(--color-primary-dark); max-width: 800px; margin: 0 auto 1.5rem;">
+                Protege tu salud y la de tu familia con los mejores planes de medicina prepagada. 
+                <strong>Te ayudamos a encontrar la cobertura perfecta según tus necesidades</strong>.
+            </p>
+            
+            <!-- Beneficios destacados -->
+            <div class="medicina-benefits" style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Cobertura amplia</span>
                 </div>
-                <div class="coomeva-item">
-                    <img src="img/seguros/coomeva-medicina-prepagada.png" alt="Coomeva Medicina Prepagada">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Atención prioritaria</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Planes familiares</span>
                 </div>
             </div>
 
-            <div class="centros-medicos">
+            <!-- Botones CTA -->
+            <div class="medicina-cta" style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem;">
+                <!-- Botón WhatsApp -->
+                <a href="https://wa.me/573001234567?text=Hola,%20necesito%20información%20sobre%20medicina%20prepagada" 
+                   target="_blank" 
+                   class="btn-whatsapp-medicina" 
+                   style="
+                    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(37, 211, 102, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fab fa-whatsapp" style="font-size: 1.05rem;"></i>
+                    Cotizar por WhatsApp
+                </a>
+
+                <!-- Botón Vicky -->
+                <button 
+                   class="btn-vicky-medicina vicky-call-btn" 
+                   style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    cursor: pointer;
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fas fa-headset" style="font-size: 0.975rem;"></i>
+                    Hablar con Vicky
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenedor Coomeva -->
+        <div class="modern-card-container medicina-container" style="max-width: 1200px; background: linear-gradient(180deg, rgba(45, 156, 219, 0.35) 0%, rgba(255, 255, 255, 0.95) 100%); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); padding: 3rem; border: 1px solid rgba(45, 156, 219, 0.1); margin-bottom: 5rem;">
+            <h3 style="text-align: center; color: var(--color-primary); margin-bottom: 2rem; font-size: 1.3rem; font-weight: 600;">
+                <i class="fas fa-handshake"></i> Nuestro Aliado en Salud
+            </h3>
+
+            <div class="coomeva-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-bottom: 2rem;">
+                <div class="grc-card" style="text-align: center; padding: 1.5rem; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/coomeva-cooperativa.png" alt="Coomeva Cooperativa" style="max-height: 60px; max-width: 100%; object-fit: contain;">
+                </div>
+                <div class="grc-card" style="text-align: center; padding: 1.5rem; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/coomeva-medicina-prepagada.png" alt="Coomeva Medicina Prepagada" style="max-height: 60px; max-width: 100%; object-fit: contain;">
+                </div>
+            </div>
+
+            <div class="centros-medicos" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
                 <div class="info-card-image">
-                    <img src="img/seguros/centros-medicos.png" alt="Centros Médicos Coomeva">
+                    <img src="img/seguros/centros-medicos.png" alt="Centros Médicos Coomeva" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
                 </div>
                 <div class="info-card-image">
-                    <img src="img/seguros/programas-coomeva.png" alt="Programas Coomeva">
+                    <img src="img/seguros/programas-coomeva.png" alt="Programas Coomeva" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
                 </div>
             </div>
         </div>
 
-        <!-- Parte 2: Seguros (Lista) -->
-        <div class="section-header">
+        <!-- Parte 2: Seguros -->
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
             <h2 class="section-title">Seguros</h2>
-            <p class="section-subtitle">Respaldo y protección con las mejores aseguradoras</p>
+            <p class="section-subtitle" style="font-size: 1.1rem; color: var(--color-primary-dark); max-width: 800px; margin: 0 auto 1.5rem;">
+                Protege lo que más te importa: tu auto, tu hogar, tu vida. 
+                <strong>Comparamos las mejores aseguradoras para que estés cubierto con el mejor precio</strong>.
+            </p>
+            
+            <!-- Beneficios destacados -->
+            <div class="seguros-benefits" style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Múltiples opciones</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Mejores tarifas</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="color: var(--color-primary-dark); font-weight: 500;">Asesoría gratuita</span>
+                </div>
+            </div>
+
+            <!-- Botones CTA -->
+            <div class="seguros-cta" style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem;">
+                <!-- Botón WhatsApp -->
+                <a href="https://wa.me/573001234567?text=Hola,%20necesito%20información%20sobre%20seguros" 
+                   target="_blank" 
+                   class="btn-whatsapp-seguros" 
+                   style="
+                    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(37, 211, 102, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fab fa-whatsapp" style="font-size: 1.05rem;"></i>
+                    Cotizar por WhatsApp
+                </a>
+
+                <!-- Botón Vicky -->
+                <button 
+                   class="btn-vicky-seguros vicky-call-btn" 
+                   style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: #fff;
+                    padding: 0.9rem 1.875rem;
+                    border-radius: 50px;
+                    font-weight: 700;
+                    font-size: 0.825rem;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+                    transition: all 0.3s ease;
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    cursor: pointer;
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <i class="fas fa-headset" style="font-size: 0.975rem;"></i>
+                    Hablar con Vicky
+                </button>
+            </div>
         </div>
 
-        <div class="modern-card-container">
-            <div class="seguros-grid">
-                <!-- Tarjetas de Aseguradoras -->
-                <div class="seguro-card">
-                    <img src="img/seguros/sura.png" alt="Sura" style="max-height: 60px; object-fit: contain;">
+        <!-- Carrusel de Aseguradoras -->
+        <div class="modern-card-container seguros-container" style="max-width: 1200px; background: linear-gradient(180deg, rgba(45, 156, 219, 0.35) 0%, rgba(255, 255, 255, 0.95) 100%); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); padding: 3rem; border: 1px solid rgba(45, 156, 219, 0.1); position: relative; overflow: hidden;">
+            <h3 class="seguros-column-title" style="text-align: center; color: var(--color-primary); margin-bottom: 2rem; font-size: 1.3rem; font-weight: 600;">
+                <i class="fas fa-handshake"></i> Aliados
+            </h3>
+
+            <div class="carousel-track-seguros" style="
+                display: flex;
+                gap: 2rem;
+                align-items: center;
+                width: max-content;
+            ">
+                <!-- Primer set de aseguradoras -->
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/sura.png" alt="Sura" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/allianz.png" alt="Allianz" style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/allianz.png" alt="Allianz" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/seguros-bolivar.png" alt="Seguros Bolívar"
-                        style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-bolivar.png" alt="Seguros Bolívar" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/liberty-seguros.png" alt="Liberty Seguros"
-                        style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/liberty-seguros.png" alt="Liberty Seguros" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/seguros-mundial.png" alt="Seguros Mundial"
-                        style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-mundial.png" alt="Seguros Mundial" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/seguros-del-estado.png" alt="Seguros del Estado"
-                        style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-del-estado.png" alt="Seguros del Estado" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
-                <div class="seguro-card">
-                    <img src="img/seguros/HDI.png" alt="Axa Colpatria"
-                        style="max-height: 60px; object-fit: contain;">
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/HDI.png" alt="HDI" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+
+                <!-- Segundo set de aseguradoras (duplicado exacto) -->
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/sura.png" alt="Sura" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/allianz.png" alt="Allianz" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-bolivar.png" alt="Seguros Bolívar" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/liberty-seguros.png" alt="Liberty Seguros" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-mundial.png" alt="Seguros Mundial" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/seguros-del-estado.png" alt="Seguros del Estado" style="max-height: 45px; max-width: 112px; object-fit: contain;">
+                </div>
+                <div class="grc-card carousel-item-seguros" style="text-align: center; padding: 1.5rem; width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <img src="img/seguros/HDI.png" alt="HDI" style="max-height: 45px; max-width: 112px; object-fit: contain;">
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+    /* Carrusel infinito para seguros */
+    .carousel-track-seguros {
+        animation: scroll-infinite-seguros 30s linear infinite;
+    }
+
+    @keyframes scroll-infinite-seguros {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            /* Cada item tiene 180px + 2rem (32px) de gap = 212px
+               7 items = 1484px es exactamente la mitad del track */
+            transform: translateX(-1484px);
+        }
+    }
+
+    .carousel-track-seguros:hover {
+        animation-play-state: paused;
+    }
+
+    /* Asegurar que el contenedor no muestre scroll */
+    .seguros-container {
+        -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    }
+
+    /* Efectos hover para botones medicina */
+    .btn-whatsapp-medicina:hover,
+    .btn-whatsapp-seguros:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(37, 211, 102, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .btn-vicky-medicina:hover,
+    .btn-vicky-seguros:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* Efecto de brillo en los botones */
+    .btn-whatsapp-medicina::before,
+    .btn-vicky-medicina::before,
+    .btn-whatsapp-seguros::before,
+    .btn-vicky-seguros::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-whatsapp-medicina:hover::before,
+    .btn-vicky-medicina:hover::before,
+    .btn-whatsapp-seguros:hover::before,
+    .btn-vicky-seguros:hover::before {
+        left: 100%;
+    }
+
+    /* RESPONSIVE: Tablet */
+    @media (max-width: 991px) {
+        .medicina-benefits,
+        .seguros-benefits {
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem !important;
+        }
+
+        .coomeva-grid,
+        .centros-medicos {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    /* RESPONSIVE: Mobile */
+    @media (max-width: 768px) {
+        .medicina-cta,
+        .seguros-cta {
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+
+        .btn-whatsapp-medicina, 
+        .btn-vicky-medicina,
+        .btn-whatsapp-seguros, 
+        .btn-vicky-seguros {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 0.825rem 1.125rem !important;
+            font-size: 0.75rem !important;
+        }
+
+        .section-subtitle {
+            font-size: 0.95rem !important;
+            padding: 0 1rem;
+        }
+
+        .medicina-benefits,
+        .seguros-benefits {
+            gap: 0.75rem !important;
+        }
+
+        .medicina-benefits div,
+        .seguros-benefits div {
+            font-size: 0.9rem;
+        }
+
+        .seguros-column-title {
+            font-size: 1.2rem;
+        }
+
+        .coomeva-grid,
+        .centros-medicos {
+            grid-template-columns: 1fr !important;
+            gap: 1rem !important;
+        }
+    }
+
+    /* Mobile pequeño: ajustes adicionales */
+    @media (max-width: 480px) {
+        .medicina-container,
+        .seguros-container {
+            padding: 2rem 1.5rem !important;
+        }
+
+        .seguros-column-title {
+            font-size: 1.1rem;
+        }
+
+        .btn-whatsapp-medicina, 
+        .btn-vicky-medicina,
+        .btn-whatsapp-seguros, 
+        .btn-vicky-seguros {
+            padding: 0.75rem 0.9rem !important;
+            font-size: 0.7125rem !important;
+        }
+
+        .medicina-benefits div span,
+        .seguros-benefits div span {
+            font-size: 0.85rem;
+        }
+
+        .carousel-item-seguros {
+            width: 150px !important;
+        }
+
+        .carousel-item-seguros img {
+            max-height: 38px !important;
+            max-width: 98px !important;
+        }
+    }
+</style>
